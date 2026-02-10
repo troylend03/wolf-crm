@@ -1,0 +1,307 @@
+'use client';
+
+import { useState } from 'react';
+import { Filter, X, Sparkles, ChevronDown } from 'lucide-react';
+
+export interface GuestFilters {
+  categoryTags: string[];
+  contentTypeFit: string[];
+  lifecycleStage: string;
+  qualityScoreMin: number | null;
+  lastAppearance: string;
+  source: string;
+  reinviteSuggestions: boolean;
+}
+
+export const DEFAULT_FILTERS: GuestFilters = {
+  categoryTags: [],
+  contentTypeFit: [],
+  lifecycleStage: 'all',
+  qualityScoreMin: null,
+  lastAppearance: 'anytime',
+  source: 'all',
+  reinviteSuggestions: false,
+};
+
+interface GuestFiltersBarProps {
+  filters: GuestFilters;
+  onChange: (filters: GuestFilters) => void;
+  onReset: () => void;
+}
+
+const CATEGORY_OPTIONS = [
+  'trader', 'analyst', 'reporter', 'influencer', 'crypto',
+  'macro', 'options', 'stocks', 'bitcoin', 'defi',
+];
+
+const CONTENT_TYPE_OPTIONS = [
+  { value: 'spaces', label: 'Spaces' },
+  { value: 'livestream', label: 'Livestream' },
+  { value: 'recording', label: 'Recording' },
+];
+
+const LIFECYCLE_OPTIONS = [
+  { value: 'all', label: 'All Stages' },
+  { value: 'prospect', label: 'Prospect' },
+  { value: 'contacted', label: 'Contacted' },
+  { value: 'responded', label: 'Responded' },
+  { value: 'appeared', label: 'Appeared' },
+  { value: 'retained', label: 'Retained' },
+  { value: 'advocate', label: 'Advocate' },
+  { value: 'paused', label: 'Paused' },
+];
+
+const QUALITY_OPTIONS = [
+  { value: null, label: 'Any' },
+  { value: 7, label: '7+' },
+  { value: 8, label: '8+' },
+  { value: 9, label: '9+' },
+];
+
+const LAST_APPEARANCE_OPTIONS = [
+  { value: 'anytime', label: 'Anytime' },
+  { value: 'never', label: 'Never' },
+  { value: '30', label: '30+ days ago' },
+  { value: '60', label: '60+ days ago' },
+  { value: '90', label: '90+ days ago' },
+];
+
+const SOURCE_OPTIONS = [
+  { value: 'all', label: 'All Sources' },
+  { value: 'dm', label: 'DM' },
+  { value: 'conference', label: 'Conference' },
+  { value: 'drippy', label: 'Drippy' },
+  { value: 'referral', label: 'Referral' },
+  { value: 'inbound', label: 'Inbound' },
+  { value: 'qr_code', label: 'QR Code' },
+];
+
+function hasActiveFilters(filters: GuestFilters): boolean {
+  return (
+    filters.categoryTags.length > 0 ||
+    filters.contentTypeFit.length > 0 ||
+    filters.lifecycleStage !== 'all' ||
+    filters.qualityScoreMin !== null ||
+    filters.lastAppearance !== 'anytime' ||
+    filters.source !== 'all' ||
+    filters.reinviteSuggestions
+  );
+}
+
+export function GuestFiltersBar({ filters, onChange, onReset }: GuestFiltersBarProps) {
+  const [open, setOpen] = useState(false);
+  const active = hasActiveFilters(filters);
+
+  const toggleCategoryTag = (tag: string) => {
+    const next = filters.categoryTags.includes(tag)
+      ? filters.categoryTags.filter((t) => t !== tag)
+      : [...filters.categoryTags, tag];
+    onChange({ ...filters, categoryTags: next });
+  };
+
+  const toggleContentType = (type: string) => {
+    const next = filters.contentTypeFit.includes(type)
+      ? filters.contentTypeFit.filter((t) => t !== type)
+      : [...filters.contentTypeFit, type];
+    onChange({ ...filters, contentTypeFit: next });
+  };
+
+  const toggleReinvite = () => {
+    onChange({ ...filters, reinviteSuggestions: !filters.reinviteSuggestions });
+  };
+
+  return (
+    <div className="space-y-3">
+      {/* Toggle row */}
+      <div className="flex items-center gap-2">
+        <button
+          onClick={() => setOpen(!open)}
+          className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
+            active
+              ? 'border-[#0E61FC]/50 bg-[#0E61FC]/10 text-[#0E61FC]'
+              : 'border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+          }`}
+        >
+          <Filter className="h-3.5 w-3.5" />
+          Filters
+          {active && (
+            <span className="ml-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#0E61FC] text-[10px] font-bold text-white">
+              {
+                [
+                  filters.categoryTags.length > 0,
+                  filters.contentTypeFit.length > 0,
+                  filters.lifecycleStage !== 'all',
+                  filters.qualityScoreMin !== null,
+                  filters.lastAppearance !== 'anytime',
+                  filters.source !== 'all',
+                  filters.reinviteSuggestions,
+                ].filter(Boolean).length
+              }
+            </span>
+          )}
+          <ChevronDown
+            className={`h-3.5 w-3.5 transition-transform ${open ? 'rotate-180' : ''}`}
+          />
+        </button>
+
+        <button
+          onClick={toggleReinvite}
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
+            filters.reinviteSuggestions
+              ? 'border-[#f59e0b]/50 bg-[#f59e0b]/10 text-[#fbbf24]'
+              : 'border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+          }`}
+        >
+          <Sparkles className="h-3.5 w-3.5" />
+          Reinvite Suggestions
+        </button>
+
+        {active && (
+          <button
+            onClick={onReset}
+            className="inline-flex items-center gap-1 text-sm text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors"
+          >
+            <X className="h-3.5 w-3.5" />
+            Clear Filters
+          </button>
+        )}
+      </div>
+
+      {/* Expanded filter controls */}
+      {open && (
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-4 space-y-4">
+          {/* Category Tags */}
+          <div>
+            <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+              Category Tags
+            </label>
+            <div className="flex flex-wrap gap-1.5">
+              {CATEGORY_OPTIONS.map((tag) => (
+                <button
+                  key={tag}
+                  onClick={() => toggleCategoryTag(tag)}
+                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                    filters.categoryTags.includes(tag)
+                      ? 'bg-[#0E61FC]/20 text-[#0E61FC] ring-1 ring-[#0E61FC]/50'
+                      : 'bg-[var(--bg-hover)] text-[var(--text-secondary)] hover:bg-[var(--border-subtle)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {tag}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Content Type Fit */}
+          <div>
+            <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+              Content Type Fit
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {CONTENT_TYPE_OPTIONS.map((opt) => (
+                <label
+                  key={opt.value}
+                  className="inline-flex items-center gap-2 cursor-pointer"
+                >
+                  <input
+                    type="checkbox"
+                    checked={filters.contentTypeFit.includes(opt.value)}
+                    onChange={() => toggleContentType(opt.value)}
+                    className="h-3.5 w-3.5 rounded border-[var(--border)] bg-[var(--bg-hover)] text-[#0E61FC] focus:ring-[#0E61FC] focus:ring-offset-0"
+                  />
+                  <span className="text-sm text-[var(--text-secondary)]">{opt.label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          {/* Row of selects */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {/* Lifecycle Stage */}
+            <div>
+              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+                Lifecycle Stage
+              </label>
+              <select
+                value={filters.lifecycleStage}
+                onChange={(e) =>
+                  onChange({ ...filters, lifecycleStage: e.target.value })
+                }
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-hover)] px-3 py-1.5 text-sm text-[var(--text-primary)] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
+              >
+                {LIFECYCLE_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Quality Score */}
+            <div>
+              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+                Quality Score
+              </label>
+              <select
+                value={filters.qualityScoreMin === null ? 'any' : String(filters.qualityScoreMin)}
+                onChange={(e) =>
+                  onChange({
+                    ...filters,
+                    qualityScoreMin: e.target.value === 'any' ? null : Number(e.target.value),
+                  })
+                }
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-hover)] px-3 py-1.5 text-sm text-[var(--text-primary)] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
+              >
+                {QUALITY_OPTIONS.map((opt) => (
+                  <option key={opt.label} value={opt.value === null ? 'any' : String(opt.value)}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Last Appearance */}
+            <div>
+              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+                Last Appearance
+              </label>
+              <select
+                value={filters.lastAppearance}
+                onChange={(e) =>
+                  onChange({ ...filters, lastAppearance: e.target.value })
+                }
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-hover)] px-3 py-1.5 text-sm text-[var(--text-primary)] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
+              >
+                {LAST_APPEARANCE_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Source */}
+            <div>
+              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+                Source
+              </label>
+              <select
+                value={filters.source}
+                onChange={(e) =>
+                  onChange({ ...filters, source: e.target.value })
+                }
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-hover)] px-3 py-1.5 text-sm text-[var(--text-primary)] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
+              >
+                {SOURCE_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

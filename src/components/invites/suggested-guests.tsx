@@ -1,0 +1,298 @@
+'use client';
+
+import { useState } from 'react';
+import {
+  Star,
+  Clock,
+  Users,
+  TrendingUp,
+  Zap,
+  ChevronRight,
+  X as XIcon,
+} from 'lucide-react';
+import { Avatar } from '@/components/shared/avatar';
+import { formatNumber } from '@/lib/utils';
+
+// ─── Types ────────────────────────────────────────────────────────────────────
+
+export interface ScoreBreakdown {
+  categoryMatch: number;
+  quality: number;
+  recency: number;
+  responseRate: number;
+  followers: number;
+}
+
+export interface ScoredGuest {
+  id: string;
+  name: string;
+  xHandle: string;
+  email: string | null;
+  score: number;
+  scoreBreakdown: ScoreBreakdown;
+  lastAppearance: string | null;
+  followerCount: number;
+  responseRate: number;
+  totalAppearances: number;
+}
+
+interface SuggestedGuestsProps {
+  showName: string;
+  showDate: string;
+  guests: ScoredGuest[];
+  onInvite: (guestId: string) => void;
+  onSkip: (guestId: string) => void;
+  onResetSkipped?: () => void;
+}
+
+// ─── Score Color Helper ───────────────────────────────────────────────────────
+
+function getScoreColor(score: number): {
+  bg: string;
+  text: string;
+  ring: string;
+} {
+  if (score >= 70)
+    return {
+      bg: 'bg-[#22c55e]/10',
+      text: 'text-[#22c55e]',
+      ring: 'ring-[#22c55e]/30',
+    };
+  if (score >= 50)
+    return {
+      bg: 'bg-[#f59e0b]/10',
+      text: 'text-[#f59e0b]',
+      ring: 'ring-[#f59e0b]/30',
+    };
+  return {
+    bg: 'bg-[#ef4444]/10',
+    text: 'text-[#ef4444]',
+    ring: 'ring-[#ef4444]/30',
+  };
+}
+
+function formatLastAppearance(dateStr: string | null): string {
+  if (!dateStr) return 'Never';
+  const date = new Date(dateStr);
+  const now = new Date();
+  const days = Math.floor(
+    (now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24)
+  );
+  if (days === 0) return 'Today';
+  if (days === 1) return 'Yesterday';
+  if (days < 7) return `${days}d ago`;
+  if (days < 30) return `${Math.floor(days / 7)}w ago`;
+  if (days < 365) return `${Math.floor(days / 30)}mo ago`;
+  return `${Math.floor(days / 365)}y ago`;
+}
+
+// ─── Score Breakdown Labels ───────────────────────────────────────────────────
+
+const BREAKDOWN_ITEMS: {
+  key: keyof ScoreBreakdown;
+  label: string;
+  icon: typeof Star;
+}[] = [
+  { key: 'categoryMatch', label: 'Category Match', icon: Zap },
+  { key: 'quality', label: 'Quality', icon: Star },
+  { key: 'recency', label: 'Recency', icon: Clock },
+  { key: 'responseRate', label: 'Response Rate', icon: TrendingUp },
+  { key: 'followers', label: 'Followers', icon: Users },
+];
+
+// ─── Guest Card Component ─────────────────────────────────────────────────────
+
+function GuestSuggestionCard({
+  guest,
+  onInvite,
+  onSkip,
+}: {
+  guest: ScoredGuest;
+  onInvite: () => void;
+  onSkip: () => void;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const scoreColors = getScoreColor(guest.score);
+
+  return (
+    <div className="rounded-lg border border-[#262626] bg-[#111111] p-4 transition-colors hover:border-[#333333]">
+      <div className="flex items-start gap-3">
+        {/* Score Badge */}
+        <button
+          onClick={() => setExpanded(!expanded)}
+          className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-full ring-2 ${scoreColors.bg} ${scoreColors.text} ${scoreColors.ring} transition-transform hover:scale-105`}
+          title="Click to see score breakdown"
+        >
+          <span className="text-base font-bold leading-tight">
+            {guest.score}
+          </span>
+          <span className="text-[8px] font-medium opacity-70">/ 100</span>
+        </button>
+
+        {/* Guest info */}
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <Avatar name={guest.name} size="sm" />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium text-white">
+                {guest.name}
+              </p>
+              <p className="truncate text-xs text-[#71717a]">
+                @{guest.xHandle}
+              </p>
+            </div>
+          </div>
+
+          {/* Quick stats */}
+          <div className="mt-2.5 flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center gap-1 text-xs text-[#a1a1aa]">
+              <Users className="h-3 w-3 text-[#71717a]" />
+              {formatNumber(guest.followerCount)}
+            </span>
+            <span className="inline-flex items-center gap-1 text-xs text-[#a1a1aa]">
+              <TrendingUp className="h-3 w-3 text-[#71717a]" />
+              {guest.responseRate}%
+            </span>
+            <span className="inline-flex items-center gap-1 text-xs text-[#a1a1aa]">
+              <Star className="h-3 w-3 text-[#71717a]" />
+              {guest.totalAppearances} shows
+            </span>
+            <span className="inline-flex items-center gap-1 text-xs text-[#a1a1aa]">
+              <Clock className="h-3 w-3 text-[#71717a]" />
+              {formatLastAppearance(guest.lastAppearance)}
+            </span>
+          </div>
+        </div>
+
+        {/* Actions */}
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            onClick={onSkip}
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#333333] text-[#71717a] transition-colors hover:border-[#444444] hover:text-white"
+            title="Skip this guest"
+          >
+            <XIcon className="h-3.5 w-3.5" />
+          </button>
+          <button
+            onClick={onInvite}
+            className="rounded-lg bg-[#0E61FC] px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#0A4FD4]"
+          >
+            Invite
+          </button>
+        </div>
+      </div>
+
+      {/* Score Breakdown (expandable) */}
+      {expanded && (
+        <div className="mt-3 rounded-lg border border-[#262626] bg-[#0a0a0a] p-3">
+          <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-[#71717a]">
+            Score Breakdown
+          </p>
+          <div className="space-y-2">
+            {BREAKDOWN_ITEMS.map(({ key, label, icon: Icon }) => {
+              const value = guest.scoreBreakdown[key];
+              return (
+                <div key={key} className="flex items-center gap-2">
+                  <Icon className="h-3 w-3 shrink-0 text-[#71717a]" />
+                  <span className="w-28 shrink-0 text-xs text-[#a1a1aa]">
+                    {label}
+                  </span>
+                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#262626]">
+                    <div
+                      className="h-full rounded-full transition-all"
+                      style={{
+                        width: `${value}%`,
+                        backgroundColor:
+                          value >= 70
+                            ? '#22c55e'
+                            : value >= 50
+                              ? '#f59e0b'
+                              : '#ef4444',
+                      }}
+                    />
+                  </div>
+                  <span className="w-8 text-right text-xs font-medium text-[#a1a1aa]">
+                    {value}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Main Component ───────────────────────────────────────────────────────────
+
+export function SuggestedGuests({
+  showName,
+  showDate,
+  guests,
+  onInvite,
+  onSkip,
+  onResetSkipped,
+}: SuggestedGuestsProps) {
+  return (
+    <div className="flex h-full flex-col">
+      {/* Header */}
+      <div className="border-b border-[#262626] px-6 py-4">
+        <h2 className="text-lg font-semibold text-white">
+          Suggested Guests for {showName}
+        </h2>
+        <div className="mt-1 flex items-center gap-2">
+          <span className="text-sm text-[#a1a1aa]">{showDate}</span>
+          <span className="text-[#333333]">&middot;</span>
+          <span className="text-sm text-[#71717a]">
+            Ranked by match score
+          </span>
+        </div>
+      </div>
+
+      {/* Guest List */}
+      <div className="flex-1 overflow-y-auto px-6 py-4">
+        <div className="space-y-3">
+          {guests.map((guest) => (
+            <GuestSuggestionCard
+              key={guest.id}
+              guest={guest}
+              onInvite={() => onInvite(guest.id)}
+              onSkip={() => onSkip(guest.id)}
+            />
+          ))}
+        </div>
+
+        {guests.length === 0 && (
+          <div className="flex flex-col items-center justify-center py-16 text-center">
+            <div className="mb-3 rounded-full bg-[#1a1a1a] p-3">
+              <Users className="h-6 w-6 text-[#71717a]" />
+            </div>
+            <p className="text-sm font-medium text-white mb-1">
+              No more suggestions
+            </p>
+            <p className="text-xs text-[#a1a1aa] max-w-xs mb-4">
+              All suggested guests have been invited or skipped. Reset skipped guests or browse the full guest list.
+            </p>
+            <div className="flex items-center gap-2">
+              {onResetSkipped && (
+                <button
+                  onClick={onResetSkipped}
+                  className="rounded-lg border border-[#333333] px-3 py-2 text-xs font-medium text-[#a1a1aa] transition-colors hover:border-[#444444] hover:text-white"
+                >
+                  Reset Skipped
+                </button>
+              )}
+              <a
+                href="/guests"
+                className="rounded-lg bg-[#0E61FC] px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-[#0A4FD4]"
+              >
+                Browse Guests
+              </a>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
