@@ -102,7 +102,7 @@ export default function LoginPage() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@wolffinancial.com"
+                placeholder="you@wolf.financial"
                 required
                 className="w-full rounded-xl px-4 py-3 text-sm outline-none transition-colors"
                 style={{

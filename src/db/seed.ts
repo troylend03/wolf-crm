@@ -14,13 +14,13 @@ async function seed() {
   const passwordHash = await bcrypt.hash('wolf2025', 12);
 
   const teamMembers = [
-    { name: 'Troy Lendman', email: 'troy@wolffinancial.com' },
-    { name: 'Scott Wolf', email: 'scott@wolffinancial.com' },
-    { name: 'Evan', email: 'evan@wolffinancial.com' },
-    { name: 'Chelsea', email: 'chelsea@wolffinancial.com' },
-    { name: 'Eva', email: 'eva@wolffinancial.com' },
-    { name: 'Jake Crypto', email: 'jake@wolffinancial.com' },
-    { name: 'Ryan', email: 'ryan@wolffinancial.com' },
+    { name: 'Troy Lendman', email: 'troy@wolf.financial' },
+    { name: 'Scott Wolf', email: 'scott@wolf.financial' },
+    { name: 'Evan', email: 'evan@wolf.financial' },
+    { name: 'Chelsea', email: 'chelsea@wolf.financial' },
+    { name: 'Eva', email: 'eva@wolf.financial' },
+    { name: 'Jake Crypto', email: 'jake@wolf.financial' },
+    { name: 'Ryan', email: 'ryan@wolf.financial' },
   ];
 
   const insertedUsers = await db

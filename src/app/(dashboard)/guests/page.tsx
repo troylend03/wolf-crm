@@ -1106,7 +1106,7 @@ function GuestsPage() {
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left text-sm">
                   <thead>
-                    <tr className="border-b border-[var(--border-subtle)] bg-[#0f0f0f]">
+                    <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg)]">
                       <th className="px-4 py-3 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
                         Guest
                       </th>
@@ -1151,7 +1151,7 @@ function GuestsPage() {
                         key={guest.id}
                         onClick={() => router.push(`/guests/${guest.id}`)}
                         className={`border-b border-[var(--border-subtle)] last:border-b-0 cursor-pointer transition-colors hover:bg-[var(--bg-hover)] ${
-                          i % 2 === 0 ? 'bg-[var(--bg-secondary)]' : 'bg-[#0f0f0f]'
+                          i % 2 === 0 ? 'bg-[var(--bg-secondary)]' : 'bg-[var(--bg)]'
                         } ${guest.flag === 'blacklisted' ? 'border-l-2 border-l-[#f87171]' : ''}`}
                       >
                         {/* Avatar + Name */}
@@ -1167,7 +1167,7 @@ function GuestsPage() {
                             <div className="group relative">
                               <ShieldOff className="h-4 w-4 text-[#f87171]" />
                               {guest.flagReason && (
-                                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-50 w-48 rounded-lg border border-[var(--border-subtle)] bg-[#1a1a1a] px-3 py-2 text-xs text-[var(--text-secondary)] shadow-xl">
+                                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-50 w-48 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs text-[var(--text-secondary)] shadow-xl">
                                   {guest.flagReason}
                                 </div>
                               )}
@@ -1177,7 +1177,7 @@ function GuestsPage() {
                             <div className="group relative">
                               <AlertTriangle className="h-4 w-4 text-[#f97316]" />
                               {guest.flagReason && (
-                                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-50 w-48 rounded-lg border border-[var(--border-subtle)] bg-[#1a1a1a] px-3 py-2 text-xs text-[var(--text-secondary)] shadow-xl">
+                                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-50 w-48 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs text-[var(--text-secondary)] shadow-xl">
                                   {guest.flagReason}
                                 </div>
                               )}
@@ -1187,7 +1187,7 @@ function GuestsPage() {
                             <div className="group relative">
                               <AlertCircle className="h-4 w-4 text-[#fbbf24]" />
                               {guest.flagReason && (
-                                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-50 w-48 rounded-lg border border-[var(--border-subtle)] bg-[#1a1a1a] px-3 py-2 text-xs text-[var(--text-secondary)] shadow-xl">
+                                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-50 w-48 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs text-[var(--text-secondary)] shadow-xl">
                                   {guest.flagReason}
                                 </div>
                               )}
@@ -1254,7 +1254,7 @@ function GuestsPage() {
 
               {/* Pagination */}
               {totalPages > 1 && (
-                <div className="flex items-center justify-between border-t border-[var(--border-subtle)] bg-[#0f0f0f] px-4 py-3">
+                <div className="flex items-center justify-between border-t border-[var(--border-subtle)] bg-[var(--bg)] px-4 py-3">
                   <span className="text-sm text-[var(--text-tertiary)]">
                     Page {page} of {totalPages}
                   </span>
