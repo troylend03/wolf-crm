@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Filter, X, Sparkles, ChevronDown, RotateCcw } from 'lucide-react';
+import { InfoTooltip } from '@/components/onboarding/info-tooltip';
 
 export interface GuestFilters {
   categoryTags: string[];
@@ -219,6 +220,7 @@ export function GuestFiltersBar({ filters, onChange, onReset }: GuestFiltersBarP
         >
           <Sparkles className="h-3.5 w-3.5" />
           Reinvite Suggestions
+          <InfoTooltip text="Show guests the CRM thinks are ready to be re-invited based on history and patterns." />
         </button>
 
         <button
@@ -231,6 +233,7 @@ export function GuestFiltersBar({ filters, onChange, onReset }: GuestFiltersBarP
         >
           <RotateCcw className="h-3.5 w-3.5" />
           Rotation Candidates
+          <InfoTooltip text="Guests who haven't appeared in 90+ days. Good candidates to bring back." />
         </button>
 
         {active && (
@@ -249,8 +252,9 @@ export function GuestFiltersBar({ filters, onChange, onReset }: GuestFiltersBarP
         <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-4 space-y-4">
           {/* Category Tags */}
           <div>
-            <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
-              Category Tags
+            <label className="mb-2 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+              <span>Category Tags</span>
+              <InfoTooltip text="Filter by area of expertise — trader, analyst, crypto, macro, etc." />
             </label>
             <div className="flex flex-wrap gap-1.5">
               {CATEGORY_OPTIONS.map((tag) => (
@@ -271,8 +275,9 @@ export function GuestFiltersBar({ filters, onChange, onReset }: GuestFiltersBarP
 
           {/* Content Type Fit */}
           <div>
-            <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
-              Content Type Fit
+            <label className="mb-2 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+              <span>Content Type Fit</span>
+              <InfoTooltip text="Formats this guest is willing to join. Spaces = X audio, Livestream = video, Recording = pre-recorded." />
             </label>
             <div className="flex flex-wrap gap-2">
               {CONTENT_TYPE_OPTIONS.map((opt) => (
@@ -296,8 +301,9 @@ export function GuestFiltersBar({ filters, onChange, onReset }: GuestFiltersBarP
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {/* Lifecycle Stage */}
             <div>
-              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
-                Lifecycle Stage
+              <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+                <span>Lifecycle Stage</span>
+                <InfoTooltip text="Pipeline stage from Prospect (new) to Advocate (loyal regular)." />
               </label>
               <select
                 value={filters.lifecycleStage}
@@ -316,8 +322,9 @@ export function GuestFiltersBar({ filters, onChange, onReset }: GuestFiltersBarP
 
             {/* Quality Score */}
             <div>
-              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
-                Quality Score
+              <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+                <span>Quality Score</span>
+                <InfoTooltip text="A 0-10 rating based on on-air performance, reliability, and audience engagement." />
               </label>
               <select
                 value={filters.qualityScoreMin === null ? 'any' : String(filters.qualityScoreMin)}
@@ -339,8 +346,9 @@ export function GuestFiltersBar({ filters, onChange, onReset }: GuestFiltersBarP
 
             {/* Last Appearance */}
             <div>
-              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
-                Last Appearance
+              <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+                <span>Last Appearance</span>
+                <InfoTooltip text="How long since this guest was last on any Wolf show. Find people due for a return." />
               </label>
               <select
                 value={filters.lastAppearance}
@@ -359,8 +367,9 @@ export function GuestFiltersBar({ filters, onChange, onReset }: GuestFiltersBarP
 
             {/* Source */}
             <div>
-              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
-                Source
+              <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+                <span>Source</span>
+                <InfoTooltip text="How this guest entered the CRM — DM outreach, referral, event signup, etc." />
               </label>
               <select
                 value={filters.source}
@@ -382,8 +391,9 @@ export function GuestFiltersBar({ filters, onChange, onReset }: GuestFiltersBarP
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {/* Flag */}
             <div>
-              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
-                Flag
+              <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+                <span>Flag</span>
+                <InfoTooltip text="Guest warnings. Blacklisted = banned. Red Flag = serious concern. Caution = minor note." />
               </label>
               <select
                 value={filters.flag}
@@ -402,8 +412,9 @@ export function GuestFiltersBar({ filters, onChange, onReset }: GuestFiltersBarP
 
             {/* Region */}
             <div>
-              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
-                Region
+              <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+                <span>Region</span>
+                <InfoTooltip text="Geographic region. Useful for scheduling around time zones." />
               </label>
               <select
                 value={filters.region}
@@ -422,8 +433,9 @@ export function GuestFiltersBar({ filters, onChange, onReset }: GuestFiltersBarP
 
             {/* Partnership Potential */}
             <div>
-              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
-                Partnership Potential
+              <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+                <span>Partnership Potential</span>
+                <InfoTooltip text="Business opportunities — affiliate deals, sponsorships, collaborations." />
               </label>
               <select
                 value={filters.partnershipPotential}
@@ -442,8 +454,9 @@ export function GuestFiltersBar({ filters, onChange, onReset }: GuestFiltersBarP
 
             {/* Platform Availability */}
             <div>
-              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
-                Platform
+              <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+                <span>Platform</span>
+                <InfoTooltip text="Filter by which platforms the guest has accounts on — X, Instagram, LinkedIn, Email." />
               </label>
               <select
                 value={filters.platformAvailability}

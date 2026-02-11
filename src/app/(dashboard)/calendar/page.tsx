@@ -16,6 +16,7 @@ import {
   eachWeekOfInterval,
 } from 'date-fns';
 import { Plus, ChevronLeft, ChevronRight, CalendarDays, LayoutGrid, Sun, X } from 'lucide-react';
+import { InfoTooltip } from '@/components/onboarding/info-tooltip';
 import { WeekView } from '@/components/calendar/week-view';
 import { ContentBlockDialog } from '@/components/calendar/content-block-dialog';
 import type { ContentBlockCardData } from '@/components/calendar/content-block-card';
@@ -406,9 +407,12 @@ export default function CalendarPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-[var(--text-primary)]">Content Calendar</h1>
-          <p className="text-sm text-[var(--text-tertiary)] mt-1">
-            Schedule and manage your content blocks
-          </p>
+          <div className="flex items-center gap-1.5 mt-1">
+            <p className="text-sm text-[var(--text-tertiary)]">
+              Schedule and manage your content blocks
+            </p>
+            <InfoTooltip text="Each card is one show episode. Color = show type. Guest count = filled/total slots." />
+          </div>
         </div>
 
         <button
@@ -423,29 +427,32 @@ export default function CalendarPage() {
       {/* Controls Bar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between bg-[var(--bg-secondary)] border border-[var(--border-subtle)] rounded-lg p-3">
         {/* View Mode Toggle */}
-        <div className="inline-flex rounded-lg bg-[var(--bg)] border border-[var(--border-subtle)] p-0.5">
-          <button
-            onClick={() => setViewMode('week')}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-              viewMode === 'week'
-                ? 'bg-[var(--bg-hover)] text-[var(--text-primary)] shadow-sm'
-                : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]'
-            }`}
-          >
-            <CalendarDays className="w-3.5 h-3.5" />
-            Week
-          </button>
-          <button
-            onClick={() => setViewMode('month')}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-              viewMode === 'month'
-                ? 'bg-[var(--bg-hover)] text-[var(--text-primary)] shadow-sm'
-                : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]'
-            }`}
-          >
-            <LayoutGrid className="w-3.5 h-3.5" />
-            Month
-          </button>
+        <div className="flex items-center gap-1.5">
+          <div className="inline-flex rounded-lg bg-[var(--bg)] border border-[var(--border-subtle)] p-0.5">
+            <button
+              onClick={() => setViewMode('week')}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                viewMode === 'week'
+                  ? 'bg-[var(--bg-hover)] text-[var(--text-primary)] shadow-sm'
+                  : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]'
+              }`}
+            >
+              <CalendarDays className="w-3.5 h-3.5" />
+              Week
+            </button>
+            <button
+              onClick={() => setViewMode('month')}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                viewMode === 'month'
+                  ? 'bg-[var(--bg-hover)] text-[var(--text-primary)] shadow-sm'
+                  : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]'
+              }`}
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+              Month
+            </button>
+          </div>
+          <InfoTooltip text="Week view shows detailed time slots. Month view shows the big picture." />
         </div>
 
         {/* Navigation */}
@@ -468,6 +475,7 @@ export default function CalendarPage() {
           <span className="text-sm text-[var(--text-secondary)] min-w-[180px] text-center font-medium">
             {viewMode === 'week' ? weekRangeText : format(currentMonth, 'MMMM yyyy')}
           </span>
+          <InfoTooltip text="Green = scheduled. Yellow = needs guests. Blue = in progress. Gray = completed." />
 
           <button
             onClick={viewMode === 'week' ? goNextWeek : goNextMonth}

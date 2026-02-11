@@ -20,6 +20,9 @@ import {
   X,
 } from 'lucide-react';
 import { useTheme } from '@/lib/theme';
+import { OnboardingProvider } from '@/components/onboarding/onboarding-provider';
+import { WelcomeTour } from '@/components/onboarding/welcome-tour';
+import { HelpPanel } from '@/components/onboarding/help-panel';
 
 /* ──────────────────────────────────────────────
    Demo data for command palette
@@ -226,6 +229,57 @@ function Topbar({
   const { theme, toggleTheme } = useTheme();
   const pathname = usePathname();
 
+  /* Notification dropdown state */
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const notifRef = useRef<HTMLDivElement>(null);
+  const notifButtonRef = useRef<HTMLButtonElement>(null);
+
+  /* Profile dropdown state */
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useRef<HTMLDivElement>(null);
+  const profileButtonRef = useRef<HTMLButtonElement>(null);
+
+  /* Notification data with unread tracking */
+  const [notifications, setNotifications] = useState([
+    { id: 1, title: 'New guest submitted', message: 'Alex Thompson filled out the intake form', time: '2 min ago', unread: true },
+    { id: 2, title: 'Show reminder', message: 'Wolf Daily Space starts in 1 hour', time: '58 min ago', unread: true },
+    { id: 3, title: 'Invite accepted', message: 'Dan Niles confirmed for Thursday\'s show', time: '3 hours ago', unread: false },
+    { id: 4, title: 'Rating needed', message: 'Rate guests from yesterday\'s Wolf Trading Live', time: '1 day ago', unread: false },
+    { id: 5, title: 'Follow-up reminder', message: 'Raoul Pal hasn\'t been contacted in 30 days', time: '2 days ago', unread: false },
+  ]);
+
+  const hasUnread = notifications.some(n => n.unread);
+
+  /* Outside-click detection for notifications */
+  useEffect(() => {
+    if (!notificationsOpen) return;
+    const handler = (e: MouseEvent) => {
+      if (
+        notifRef.current && !notifRef.current.contains(e.target as Node) &&
+        notifButtonRef.current && !notifButtonRef.current.contains(e.target as Node)
+      ) {
+        setNotificationsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, [notificationsOpen]);
+
+  /* Outside-click detection for profile */
+  useEffect(() => {
+    if (!profileOpen) return;
+    const handler = (e: MouseEvent) => {
+      if (
+        profileRef.current && !profileRef.current.contains(e.target as Node) &&
+        profileButtonRef.current && !profileButtonRef.current.contains(e.target as Node)
+      ) {
+        setProfileOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, [profileOpen]);
+
   /* Derive page title from pathname */
   const pageTitle = (() => {
     if (pathname === '/') return 'Dashboard';
@@ -284,6 +338,7 @@ function Topbar({
 
       {/* Search trigger */}
       <button
+        data-tour="search-button"
         className="focus-ring flex h-9 items-center gap-2 rounded-xl px-3 text-sm"
         style={{
           backgroundColor: 'var(--bg-hover)',
@@ -312,25 +367,79 @@ function Topbar({
         </kbd>
       </button>
 
-      {/* Notification bell */}
-      <button
-        className="focus-ring relative flex h-9 w-9 items-center justify-center rounded-xl transition-colors"
-        style={{ color: 'var(--text-secondary)' }}
-        aria-label="Notifications"
-        onMouseEnter={(e) => {
-          e.currentTarget.style.backgroundColor = 'var(--bg-hover)';
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.backgroundColor = 'transparent';
-        }}
-      >
-        <Bell size={18} />
-        {/* Unread dot */}
-        <span
-          className="absolute right-2 top-2 h-2 w-2 rounded-full"
-          style={{ backgroundColor: 'var(--danger)' }}
-        />
-      </button>
+      {/* Notification bell — relative container for dropdown */}
+      <div className="relative">
+        <button
+          ref={notifButtonRef}
+          className="focus-ring relative flex h-9 w-9 items-center justify-center rounded-xl transition-colors"
+          style={{ color: 'var(--text-secondary)' }}
+          aria-label="Notifications"
+          onClick={() => {
+            setNotificationsOpen(prev => !prev);
+            setProfileOpen(false);
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundColor = 'var(--bg-hover)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = 'transparent';
+          }}
+        >
+          <Bell size={18} />
+          {/* Unread dot */}
+          {hasUnread && (
+            <span
+              className="absolute right-2 top-2 h-2 w-2 rounded-full"
+              style={{ backgroundColor: 'var(--danger)' }}
+            />
+          )}
+        </button>
+
+        {/* Notification dropdown */}
+        {notificationsOpen && (
+          <div
+            ref={notifRef}
+            className="absolute right-0 top-12 w-80 max-h-96 overflow-y-auto rounded-2xl shadow-2xl z-50"
+            style={{
+              backgroundColor: 'var(--bg-elevated)',
+              border: '1px solid var(--border)',
+            }}
+          >
+            <div className="flex items-center justify-between px-4 py-3" style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+              <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>Notifications</h3>
+              <button
+                className="text-xs font-medium"
+                style={{ color: 'var(--accent)' }}
+                onClick={() => {
+                  setNotifications(prev => prev.map(n => ({ ...n, unread: false })));
+                }}
+              >
+                Mark all read
+              </button>
+            </div>
+            <div className="py-1">
+              {notifications.map(notif => (
+                <div
+                  key={notif.id}
+                  className="flex gap-3 px-4 py-3 transition-colors cursor-pointer"
+                  style={{ backgroundColor: notif.unread ? 'color-mix(in srgb, var(--accent) 5%, transparent)' : 'transparent' }}
+                  onMouseEnter={e => e.currentTarget.style.backgroundColor = 'var(--bg-hover)'}
+                  onMouseLeave={e => e.currentTarget.style.backgroundColor = notif.unread ? 'color-mix(in srgb, var(--accent) 5%, transparent)' : 'transparent'}
+                >
+                  {notif.unread && (
+                    <div className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: 'var(--accent)' }} />
+                  )}
+                  <div className={notif.unread ? '' : 'pl-5'}>
+                    <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>{notif.title}</p>
+                    <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>{notif.message}</p>
+                    <p className="text-xs mt-1" style={{ color: 'var(--text-tertiary)' }}>{notif.time}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
 
       {/* Theme toggle */}
       <button
@@ -348,13 +457,71 @@ function Topbar({
         {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
       </button>
 
-      {/* User avatar */}
-      <div
-        className="flex h-9 w-9 items-center justify-center rounded-full text-xs font-semibold text-white"
-        style={{ backgroundColor: 'var(--accent)' }}
-        title="Wolf Admin"
-      >
-        WA
+      {/* User avatar — relative container for profile dropdown */}
+      <div className="relative">
+        <button
+          ref={profileButtonRef}
+          className="flex h-9 w-9 items-center justify-center rounded-full text-xs font-semibold text-white cursor-pointer"
+          style={{ backgroundColor: 'var(--accent)' }}
+          title="Wolf Admin"
+          onClick={() => {
+            setProfileOpen(prev => !prev);
+            setNotificationsOpen(false);
+          }}
+        >
+          WA
+        </button>
+
+        {/* Profile dropdown */}
+        {profileOpen && (
+          <div
+            ref={profileRef}
+            className="absolute right-0 top-12 w-56 rounded-2xl shadow-2xl z-50 overflow-hidden"
+            style={{
+              backgroundColor: 'var(--bg-elevated)',
+              border: '1px solid var(--border)',
+            }}
+          >
+            {/* User info header */}
+            <div className="px-4 py-3" style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+              <p className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>Wolf Admin</p>
+              <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>admin@wolffinancial.com</p>
+            </div>
+
+            {/* Menu items */}
+            <div className="py-1">
+              {[
+                { label: 'Settings', href: '/settings' },
+                { label: 'Keyboard shortcuts', href: null },
+                { label: 'Help & Support', href: null },
+              ].map(item => (
+                <a
+                  key={item.label}
+                  href={item.href || '#'}
+                  className="block px-4 py-2.5 text-sm transition-colors"
+                  style={{ color: 'var(--text-primary)' }}
+                  onMouseEnter={e => e.currentTarget.style.backgroundColor = 'var(--bg-hover)'}
+                  onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
+                  onClick={() => setProfileOpen(false)}
+                >
+                  {item.label}
+                </a>
+              ))}
+            </div>
+
+            {/* Sign out */}
+            <div style={{ borderTop: '1px solid var(--border-subtle)' }}>
+              <button
+                className="w-full px-4 py-2.5 text-left text-sm transition-colors"
+                style={{ color: 'var(--danger)' }}
+                onMouseEnter={e => e.currentTarget.style.backgroundColor = 'var(--bg-hover)'}
+                onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
+              >
+                Sign out
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </header>
   );
@@ -722,37 +889,43 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const closeCmdPalette = useCallback(() => setCmdOpen(false), []);
 
   return (
-    <div className="flex h-dvh" style={{ backgroundColor: 'var(--bg)' }}>
-      {/* Sidebar */}
-      <Sidebar
-        collapsed={sidebarCollapsed}
-        mobileOpen={mobileOpen}
-        onClose={closeMobile}
-      />
-
-      {/* Main column */}
-      <div className="flex flex-1 flex-col overflow-hidden">
-        {/* Topbar */}
-        <Topbar
-          onMenuClick={() => setMobileOpen(true)}
-          onCollapseToggle={() => setSidebarCollapsed((c) => !c)}
-          sidebarCollapsed={sidebarCollapsed}
-          onSearchOpen={() => setCmdOpen(true)}
+    <OnboardingProvider>
+      <div className="flex h-dvh" style={{ backgroundColor: 'var(--bg)' }}>
+        {/* Sidebar */}
+        <Sidebar
+          collapsed={sidebarCollapsed}
+          mobileOpen={mobileOpen}
+          onClose={closeMobile}
         />
 
-        {/* Page content */}
-        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
-          {children}
-        </main>
-      </div>
+        {/* Main column */}
+        <div className="flex flex-1 flex-col overflow-hidden">
+          {/* Topbar */}
+          <Topbar
+            onMenuClick={() => setMobileOpen(true)}
+            onCollapseToggle={() => setSidebarCollapsed((c) => !c)}
+            sidebarCollapsed={sidebarCollapsed}
+            onSearchOpen={() => setCmdOpen(true)}
+          />
 
-      {/* Command Palette */}
-      <CommandPalette
-        open={cmdOpen}
-        onClose={closeCmdPalette}
-        guests={DEMO_CMD_GUESTS}
-        shows={DEMO_CMD_SHOWS}
-      />
-    </div>
+          {/* Page content */}
+          <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
+            {children}
+          </main>
+        </div>
+
+        {/* Command Palette */}
+        <CommandPalette
+          open={cmdOpen}
+          onClose={closeCmdPalette}
+          guests={DEMO_CMD_GUESTS}
+          shows={DEMO_CMD_SHOWS}
+        />
+
+        {/* Onboarding */}
+        <WelcomeTour />
+        <HelpPanel />
+      </div>
+    </OnboardingProvider>
   );
 }

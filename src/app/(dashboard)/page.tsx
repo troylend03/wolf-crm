@@ -20,6 +20,7 @@ import {
   Check,
 } from 'lucide-react';
 import { Avatar } from '@/components/shared/avatar';
+import { InfoTooltip } from '@/components/onboarding/info-tooltip';
 import { getInitials } from '@/lib/utils';
 import type { PostShowReminder, PostShowGuest, ThankYouStatus, FollowUpItem, FollowUpReason } from '@/types';
 
@@ -255,6 +256,21 @@ const FOLLOW_UP_REASON_COLORS: Record<FollowUpReason, { bg: string; text: string
   overdue_invite: { bg: '#ef444415', text: '#ef4444' },
 };
 
+const STAT_TOOLTIPS: Record<string, string> = {
+  'Total Guests': 'The total number of people in your guest database, including all lifecycle stages.',
+  'New This Month': 'Guests added this month from any source — DM outreach, intake forms, referrals, or manual entry.',
+  'Appearances': 'Total guest appearances across all shows this month. One guest on one show = one appearance.',
+  'Fill Rate': 'Percentage of available guest slots booked across upcoming shows. 100% = every slot filled.',
+  'Response Rate': 'Percentage of invites that got any response (accepted or declined). Higher is better.',
+};
+
+const FOLLOW_UP_REASON_TOOLTIPS: Record<FollowUpReason, string> = {
+  stale_contact: 'It has been 7+ days since the last contact with this guest. Time to reach out.',
+  no_response: 'An invite was sent but the guest never responded. Consider a follow-up.',
+  retention_reachout: "This regular guest hasn't appeared recently. A quick check-in keeps them engaged.",
+  overdue_invite: 'This invite is overdue and needs attention.',
+};
+
 /* ──────────────────────────────────────────────
    Component
    ────────────────────────────────────────────── */
@@ -330,7 +346,7 @@ export default function DashboardPage() {
       </div>
 
       {/* ── Stat Cards ── */}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+      <div data-tour="dashboard-stats" className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
         {STATS.map((stat) => {
           const Icon = stat.icon;
           return (
@@ -362,12 +378,16 @@ export default function DashboardPage() {
               </p>
 
               {/* Label */}
-              <p
-                className="mt-0.5 text-xs font-medium"
-                style={{ color: 'var(--text-tertiary)' }}
+              <div
+                className="mt-0.5 flex items-center gap-1.5"
               >
-                {stat.label}
-              </p>
+                <span className="text-xs font-medium" style={{ color: 'var(--text-tertiary)' }}>
+                  {stat.label}
+                </span>
+                {STAT_TOOLTIPS[stat.label] && (
+                  <InfoTooltip text={STAT_TOOLTIPS[stat.label]} />
+                )}
+              </div>
 
               {/* Trend badge */}
               <div className="mt-2 flex items-center gap-1">
@@ -400,12 +420,15 @@ export default function DashboardPage() {
 
       {/* ── Upcoming Shows ── */}
       <section>
-        <h2
-          className="mb-4 text-lg font-semibold"
-          style={{ color: 'var(--text-primary)' }}
-        >
-          Upcoming Shows
-        </h2>
+        <div className="mb-4 flex items-center gap-1.5">
+          <h2
+            className="text-lg font-semibold"
+            style={{ color: 'var(--text-primary)' }}
+          >
+            Upcoming Shows
+          </h2>
+          <InfoTooltip text="Shows happening in the next 7 days. The bar shows how many guest slots are filled." />
+        </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {UPCOMING_SHOWS.map((show) => {
@@ -500,12 +523,15 @@ export default function DashboardPage() {
         <section>
           <div className="mb-4 flex items-center gap-2">
             <Heart size={20} style={{ color: '#FF375F' }} />
-            <h2
-              className="text-lg font-semibold"
-              style={{ color: 'var(--text-primary)' }}
-            >
-              Post-Show Thank Yous
-            </h2>
+            <div className="flex items-center gap-1.5">
+              <h2
+                className="text-lg font-semibold"
+                style={{ color: 'var(--text-primary)' }}
+              >
+                Post-Show Thank Yous
+              </h2>
+              <InfoTooltip text="After a show ends, send a quick DM to every guest. Keeps the relationship warm and increases rebooking." />
+            </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-1 lg:grid-cols-2">
@@ -686,12 +712,15 @@ export default function DashboardPage() {
         <section>
           <div className="mb-4 flex items-center gap-2">
             <Clock size={20} style={{ color: '#FF9F0A' }} />
-            <h2
-              className="text-lg font-semibold"
-              style={{ color: 'var(--text-primary)' }}
-            >
-              Follow-Up Queue
-            </h2>
+            <div className="flex items-center gap-1.5">
+              <h2
+                className="text-lg font-semibold"
+                style={{ color: 'var(--text-primary)' }}
+              >
+                Follow-Up Queue
+              </h2>
+              <InfoTooltip text="Guests who need attention — no response to an invite, not contacted recently, or due for a check-in." />
+            </div>
             <span
               className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
               style={{
@@ -748,14 +777,19 @@ export default function DashboardPage() {
                       )}
                     </div>
                     <div className="mt-1 flex items-center gap-2">
-                      <span
-                        className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
-                        style={{
-                          backgroundColor: reasonColor.bg,
-                          color: reasonColor.text,
-                        }}
-                      >
-                        {item.reasonLabel}
+                      <span className="inline-flex items-center gap-1">
+                        <span
+                          className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                          style={{
+                            backgroundColor: reasonColor.bg,
+                            color: reasonColor.text,
+                          }}
+                        >
+                          {item.reasonLabel}
+                        </span>
+                        {FOLLOW_UP_REASON_TOOLTIPS[item.reason] && (
+                          <InfoTooltip text={FOLLOW_UP_REASON_TOOLTIPS[item.reason]} position="right" />
+                        )}
                       </span>
                       <span
                         className="text-[10px] font-medium"

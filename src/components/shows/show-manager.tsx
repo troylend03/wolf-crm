@@ -8,7 +8,7 @@ export interface ShowCardData {
   name: string;
   color: string;
   format: ShowFormat;
-  defaultDayOfWeek: string | null;
+  defaultDayOfWeek: string[] | string | null;
   defaultTime: string | null;
   defaultDurationMinutes: number | null;
   guestSlots: number | null;
@@ -82,7 +82,7 @@ export function ShowManager({ show, onEdit, onToggleActive, onDelete }: ShowMana
           {show.defaultDayOfWeek && show.defaultTime && (
             <span className="flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5 text-[#71717a]" />
-              {show.defaultDayOfWeek}{show.defaultTime ? ` at ${formatTime12h(show.defaultTime)}` : ''}
+              {Array.isArray(show.defaultDayOfWeek) ? show.defaultDayOfWeek.join(' + ') : show.defaultDayOfWeek}{show.defaultTime ? ` at ${formatTime12h(show.defaultTime)}` : ''}
             </span>
           )}
           {show.defaultDurationMinutes && (

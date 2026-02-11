@@ -84,26 +84,29 @@ export function ContentBlockDialog({ block, open, onClose }: ContentBlockDialogP
 
       {/* Slide-over Panel */}
       <div className="fixed inset-y-0 right-0 z-50 w-full max-w-md flex">
-        <div className="relative flex flex-1 flex-col bg-[var(--bg)] border-l border-[var(--border-subtle)] shadow-2xl overflow-hidden">
+        <div className="relative flex flex-1 flex-col shadow-2xl overflow-hidden" style={{ backgroundColor: 'var(--bg)', borderLeft: '1px solid var(--border-subtle)' }}>
           {/* Header */}
-          <div className="flex items-start justify-between p-5 border-b border-[var(--border-subtle)]">
+          <div className="flex items-start justify-between p-5" style={{ borderBottom: '1px solid var(--border-subtle)' }}>
             <div className="flex-1 min-w-0 pr-4">
               <div className="flex items-center gap-2 mb-1">
                 <div
                   className="w-3 h-3 rounded-full flex-shrink-0"
                   style={{ backgroundColor: block.showColor }}
                 />
-                <h2 className="text-lg font-semibold text-[var(--text-primary)] truncate">
+                <h2 className="text-lg font-semibold truncate" style={{ color: 'var(--text-primary)' }}>
                   {block.showName}
                 </h2>
               </div>
-              <p className="text-sm text-[#a1a1aa]">
+              <p className="text-sm" style={{ color: 'var(--text-tertiary)' }}>
                 {format(block.date, 'EEEE, MMMM d, yyyy')}
               </p>
             </div>
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg text-[#71717a] hover:text-white hover:bg-[#1a1a1a] transition-colors"
+              className="p-1.5 rounded-lg transition-colors"
+              style={{ color: 'var(--text-secondary)' }}
+              onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--text-primary)'; e.currentTarget.style.backgroundColor = 'var(--bg-hover)'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-secondary)'; e.currentTarget.style.backgroundColor = 'transparent'; }}
               aria-label="Close dialog"
             >
               <X className="w-5 h-5" />
@@ -114,14 +117,14 @@ export function ContentBlockDialog({ block, open, onClose }: ContentBlockDialogP
           <div className="flex-1 overflow-y-auto p-5 space-y-6">
             {/* Time */}
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-[#111111] border border-[#262626]">
-                <Clock className="w-4 h-4 text-[#a1a1aa]" />
+              <div className="p-2 rounded-lg border" style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border)' }}>
+                <Clock className="w-4 h-4" style={{ color: 'var(--text-tertiary)' }} />
               </div>
               <div>
-                <p className="text-xs text-[#71717a] uppercase tracking-wide font-medium">
+                <p className="text-xs uppercase tracking-wide font-medium" style={{ color: 'var(--text-secondary)' }}>
                   Time
                 </p>
-                <p className="text-sm text-white">
+                <p className="text-sm" style={{ color: 'var(--text-primary)' }}>
                   {block.timeStart} - {block.timeEnd}
                 </p>
               </div>
@@ -129,11 +132,11 @@ export function ContentBlockDialog({ block, open, onClose }: ContentBlockDialogP
 
             {/* Format */}
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-[#111111] border border-[#262626]">
-                <FormatIcon className="w-4 h-4 text-[#a1a1aa]" />
+              <div className="p-2 rounded-lg border" style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border)' }}>
+                <FormatIcon className="w-4 h-4" style={{ color: 'var(--text-tertiary)' }} />
               </div>
               <div>
-                <p className="text-xs text-[#71717a] uppercase tracking-wide font-medium">
+                <p className="text-xs uppercase tracking-wide font-medium" style={{ color: 'var(--text-secondary)' }}>
                   Format
                 </p>
                 <span
@@ -151,17 +154,18 @@ export function ContentBlockDialog({ block, open, onClose }: ContentBlockDialogP
 
             {/* Hosts */}
             <div>
-              <p className="text-xs text-[#71717a] uppercase tracking-wide font-medium mb-2">
+              <p className="text-xs uppercase tracking-wide font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>
                 Hosts
               </p>
               <div className="flex flex-wrap gap-2">
                 {block.hostNames.map((host) => (
                   <div
                     key={host}
-                    className="flex items-center gap-2 rounded-lg bg-[#111111] border border-[#262626] px-3 py-2"
+                    className="flex items-center gap-2 rounded-lg border px-3 py-2"
+                    style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border)' }}
                   >
                     <Avatar name={host} size="sm" />
-                    <span className="text-sm text-white">{host}</span>
+                    <span className="text-sm" style={{ color: 'var(--text-primary)' }}>{host}</span>
                   </div>
                 ))}
               </div>
@@ -170,7 +174,7 @@ export function ContentBlockDialog({ block, open, onClose }: ContentBlockDialogP
             {/* Guest Slots */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <p className="text-xs text-[#71717a] uppercase tracking-wide font-medium flex items-center gap-1.5">
+                <p className="text-xs uppercase tracking-wide font-medium flex items-center gap-1.5" style={{ color: 'var(--text-secondary)' }}>
                   <Users className="w-3.5 h-3.5" />
                   Guest Slots ({block.confirmedGuests.length}/{block.totalSlots})
                 </p>
@@ -181,13 +185,14 @@ export function ContentBlockDialog({ block, open, onClose }: ContentBlockDialogP
                 {block.confirmedGuests.map((guest) => (
                   <div
                     key={guest.id}
-                    className="flex items-center gap-3 rounded-lg bg-[#111111] border border-[#262626] px-3 py-2.5"
+                    className="flex items-center gap-3 rounded-lg border px-3 py-2.5"
+                    style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border)' }}
                   >
                     <Avatar name={guest.name} size="sm" />
                     <div className="flex-1 min-w-0">
-                      <span className="text-sm text-white block truncate">{guest.name}</span>
+                      <span className="text-sm block truncate" style={{ color: 'var(--text-primary)' }}>{guest.name}</span>
                       {guest.xHandle && (
-                        <span className="text-xs text-[#71717a]">@{guest.xHandle}</span>
+                        <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>@{guest.xHandle}</span>
                       )}
                     </div>
                     <div className="flex items-center gap-1.5">
@@ -196,14 +201,16 @@ export function ContentBlockDialog({ block, open, onClose }: ContentBlockDialogP
                           href={`https://x.com/${guest.xHandle}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-1.5 rounded-md text-[#71717a] hover:text-[#0E61FC] hover:bg-[#0E61FC]/10 transition-colors"
+                          className="p-1.5 rounded-md hover:text-[#0E61FC] hover:bg-[#0E61FC]/10 transition-colors"
+                          style={{ color: 'var(--text-secondary)' }}
                           title={`View @${guest.xHandle} on X`}
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
                         </a>
                       )}
                       <button
-                        className="p-1.5 rounded-md text-[#71717a] hover:text-[#0E61FC] hover:bg-[#0E61FC]/10 transition-colors"
+                        className="p-1.5 rounded-md hover:text-[#0E61FC] hover:bg-[#0E61FC]/10 transition-colors"
+                        style={{ color: 'var(--text-secondary)' }}
                         title={`Send DM to ${guest.name}`}
                         onClick={() => {/* DM placeholder */}}
                       >
@@ -220,9 +227,10 @@ export function ContentBlockDialog({ block, open, onClose }: ContentBlockDialogP
                 {Array.from({ length: emptySlots }).map((_, i) => (
                   <button
                     key={`empty-${i}`}
-                    className="w-full flex items-center gap-3 rounded-lg border border-dashed border-[#333333] px-3 py-2.5 text-[#71717a] hover:border-[#0E61FC]/50 hover:text-[#0E61FC] transition-colors cursor-pointer group"
+                    className="w-full flex items-center gap-3 rounded-lg border border-dashed px-3 py-2.5 hover:border-[#0E61FC]/50 hover:text-[#0E61FC] transition-colors cursor-pointer group"
+                    style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
                   >
-                    <div className="h-8 w-8 rounded-full border-2 border-dashed border-[#333333] group-hover:border-[#0E61FC]/50 flex items-center justify-center transition-colors">
+                    <div className="h-8 w-8 rounded-full border-2 border-dashed group-hover:border-[#0E61FC]/50 flex items-center justify-center transition-colors" style={{ borderColor: 'var(--border)' }}>
                       <UserPlus className="w-3.5 h-3.5" />
                     </div>
                     <span className="text-sm">+ Invite Guest</span>
@@ -233,14 +241,15 @@ export function ContentBlockDialog({ block, open, onClose }: ContentBlockDialogP
 
             {/* Status */}
             <div>
-              <p className="text-xs text-[#71717a] uppercase tracking-wide font-medium mb-2">
+              <p className="text-xs uppercase tracking-wide font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>
                 Status
               </p>
               <div className="flex items-center gap-3">
                 <select
                   value={status}
                   onChange={(e) => setStatus(e.target.value as ContentBlockStatus)}
-                  className="flex-1 rounded-lg bg-[#111111] border border-[#262626] px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#0E61FC] focus:border-transparent appearance-none cursor-pointer"
+                  className="flex-1 rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0E61FC] focus:border-transparent appearance-none cursor-pointer"
+                  style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
                 >
                   {STATUS_OPTIONS.map((opt) => (
                     <option key={opt} value={opt}>
@@ -254,7 +263,7 @@ export function ContentBlockDialog({ block, open, onClose }: ContentBlockDialogP
 
             {/* Notes */}
             <div>
-              <p className="text-xs text-[#71717a] uppercase tracking-wide font-medium mb-2">
+              <p className="text-xs uppercase tracking-wide font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>
                 Notes
               </p>
               <textarea
@@ -262,19 +271,20 @@ export function ContentBlockDialog({ block, open, onClose }: ContentBlockDialogP
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Add notes about this content block..."
                 rows={4}
-                className="w-full rounded-lg bg-[#111111] border border-[#262626] px-3 py-2 text-sm text-white placeholder:text-[#71717a]/60 focus:outline-none focus:ring-2 focus:ring-[#0E61FC] focus:border-transparent resize-none"
+                className="w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0E61FC] focus:border-transparent resize-none"
+                style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
               />
             </div>
           </div>
 
           {/* Footer Actions */}
-          <div className="border-t border-[#262626] p-5 flex items-center gap-3">
-            <button className="flex-1 flex items-center justify-center gap-2 rounded-lg bg-[#0E61FC] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#0A4FD4] focus:outline-none focus:ring-2 focus:ring-[#0E61FC] focus:ring-offset-2 focus:ring-offset-[#0a0a0a]">
+          <div className="p-5 flex items-center gap-3" style={{ borderTop: '1px solid var(--border)' }}>
+            <button className="flex-1 flex items-center justify-center gap-2 rounded-lg bg-[#0E61FC] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#0A4FD4] focus:outline-none focus:ring-2 focus:ring-[#0E61FC] focus:ring-offset-2" style={{ '--tw-ring-offset-color': 'var(--bg)' } as React.CSSProperties}>
               <UserPlus className="w-4 h-4" />
               Invite Guest
             </button>
             {canComplete && (
-              <button className="flex items-center justify-center gap-2 rounded-lg bg-[#22c55e]/10 border border-[#22c55e]/20 px-4 py-2.5 text-sm font-medium text-[#22c55e] transition-colors hover:bg-[#22c55e]/20 focus:outline-none focus:ring-2 focus:ring-[#22c55e] focus:ring-offset-2 focus:ring-offset-[#0a0a0a]">
+              <button className="flex items-center justify-center gap-2 rounded-lg bg-[#22c55e]/10 border border-[#22c55e]/20 px-4 py-2.5 text-sm font-medium text-[#22c55e] transition-colors hover:bg-[#22c55e]/20 focus:outline-none focus:ring-2 focus:ring-[#22c55e] focus:ring-offset-2" style={{ '--tw-ring-offset-color': 'var(--bg)' } as React.CSSProperties}>
                 <CheckCircle className="w-4 h-4" />
                 Mark Completed
               </button>

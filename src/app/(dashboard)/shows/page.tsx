@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Calendar, Radio, X } from 'lucide-react';
+import { InfoTooltip } from '@/components/onboarding/info-tooltip';
 import { ShowManager } from '@/components/shows/show-manager';
 import { EmptyState } from '@/components/shared/empty-state';
 import type { ShowFormat } from '@/types';
@@ -16,7 +17,7 @@ const INITIAL_SHOWS: ShowCardData[] = [
     name: 'Wolf Financial Daily Space',
     color: '#0E61FC',
     format: 'spaces',
-    defaultDayOfWeek: 'Mon-Fri',
+    defaultDayOfWeek: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
     defaultTime: '11:00',
     defaultDurationMinutes: 60,
     guestSlots: 3,
@@ -27,7 +28,7 @@ const INITIAL_SHOWS: ShowCardData[] = [
     name: 'Wolf Bitcoin Weekly',
     color: '#f59e0b',
     format: 'spaces',
-    defaultDayOfWeek: 'Tuesday',
+    defaultDayOfWeek: ['Tue'],
     defaultTime: '14:00',
     defaultDurationMinutes: 90,
     guestSlots: 2,
@@ -38,7 +39,7 @@ const INITIAL_SHOWS: ShowCardData[] = [
     name: 'Wolf Trading Live',
     color: '#22c55e',
     format: 'livestream',
-    defaultDayOfWeek: 'Wednesday',
+    defaultDayOfWeek: ['Tue', 'Thu'],
     defaultTime: '12:00',
     defaultDurationMinutes: 60,
     guestSlots: 2,
@@ -49,7 +50,7 @@ const INITIAL_SHOWS: ShowCardData[] = [
     name: 'Wolf Interviews',
     color: '#a855f7',
     format: 'recording',
-    defaultDayOfWeek: 'Thursday',
+    defaultDayOfWeek: ['Thu'],
     defaultTime: '15:00',
     defaultDurationMinutes: 45,
     guestSlots: 1,
@@ -60,25 +61,12 @@ const INITIAL_SHOWS: ShowCardData[] = [
     name: 'Wolf After Hours',
     color: '#ef4444',
     format: 'spaces',
-    defaultDayOfWeek: 'Friday',
+    defaultDayOfWeek: ['Sat'],
     defaultTime: '20:00',
     defaultDurationMinutes: 120,
     guestSlots: 3,
     active: true,
   },
-];
-
-const DAYS_OF_WEEK = [
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
-  'Mon-Fri',
-  'Weekdays',
-  'Weekends',
 ];
 
 const FORMAT_OPTIONS: { value: ShowFormat; label: string }[] = [
@@ -93,7 +81,7 @@ interface ShowFormState {
   name: string;
   color: string;
   format: ShowFormat;
-  defaultDayOfWeek: string;
+  defaultDayOfWeek: string[];
   defaultTime: string;
   defaultDurationMinutes: number;
   guestSlots: number;
@@ -103,7 +91,7 @@ const EMPTY_FORM: ShowFormState = {
   name: '',
   color: '#0E61FC',
   format: 'spaces',
-  defaultDayOfWeek: 'Monday',
+  defaultDayOfWeek: ['Mon'],
   defaultTime: '11:00',
   defaultDurationMinutes: 60,
   guestSlots: 2,
@@ -128,11 +116,16 @@ export default function ShowsPage() {
 
   function openEditModal(show: ShowCardData) {
     setEditingShowId(show.id);
+    const days = show.defaultDayOfWeek
+      ? Array.isArray(show.defaultDayOfWeek)
+        ? show.defaultDayOfWeek
+        : [show.defaultDayOfWeek]
+      : ['Mon'];
     setForm({
       name: show.name,
       color: show.color,
       format: show.format,
-      defaultDayOfWeek: show.defaultDayOfWeek ?? 'Monday',
+      defaultDayOfWeek: days,
       defaultTime: show.defaultTime ?? '11:00',
       defaultDurationMinutes: show.defaultDurationMinutes ?? 60,
       guestSlots: show.guestSlots ?? 2,
@@ -214,7 +207,7 @@ export default function ShowsPage() {
               // For demo: navigate to calendar
               router.push('/calendar');
             }}
-            className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg-hover)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:border-[#444444] hover:text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[#0E61FC] focus:ring-offset-2 focus:ring-offset-[var(--bg)]"
+            className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg-hover)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border)] hover:text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[#0E61FC] focus:ring-offset-2 focus:ring-offset-[var(--bg)]"
           >
             <Calendar className="h-4 w-4" />
             Generate This Week&apos;s Schedule
@@ -315,7 +308,10 @@ export default function ShowsPage() {
                 </div>
                 <div>
                   <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">
-                    Format
+                    <div className="flex items-center gap-1.5">
+                      <span>Format</span>
+                      <InfoTooltip text="Spaces = X audio room. Livestream = live video. Recording = pre-recorded content." />
+                    </div>
                   </label>
                   <select
                     value={form.format}
@@ -331,35 +327,51 @@ export default function ShowsPage() {
                 </div>
               </div>
 
-              {/* Day + Time (side by side) */}
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">
-                    Default Day
-                  </label>
-                  <select
-                    value={form.defaultDayOfWeek}
-                    onChange={(e) => setForm({ ...form, defaultDayOfWeek: e.target.value })}
-                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-hover)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
-                  >
-                    {DAYS_OF_WEEK.map((day) => (
-                      <option key={day} value={day}>
+              {/* Default Days */}
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">
+                  Default Days
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => {
+                    const selected = form.defaultDayOfWeek.includes(day);
+                    return (
+                      <button
+                        key={day}
+                        type="button"
+                        onClick={() => {
+                          setForm(f => ({
+                            ...f,
+                            defaultDayOfWeek: selected
+                              ? f.defaultDayOfWeek.filter(d => d !== day)
+                              : [...f.defaultDayOfWeek, day]
+                          }));
+                        }}
+                        className="rounded-lg px-3 py-1.5 text-sm font-medium transition-colors"
+                        style={{
+                          backgroundColor: selected ? 'var(--accent)' : 'var(--bg-hover)',
+                          color: selected ? '#ffffff' : 'var(--text-secondary)',
+                          border: `1px solid ${selected ? 'var(--accent)' : 'var(--border)'}`,
+                        }}
+                      >
                         {day}
-                      </option>
-                    ))}
-                  </select>
+                      </button>
+                    );
+                  })}
                 </div>
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">
-                    Default Time
-                  </label>
-                  <input
-                    type="time"
-                    value={form.defaultTime}
-                    onChange={(e) => setForm({ ...form, defaultTime: e.target.value })}
-                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-hover)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
-                  />
-                </div>
+              </div>
+
+              {/* Default Time */}
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">
+                  Default Time
+                </label>
+                <input
+                  type="time"
+                  value={form.defaultTime}
+                  onChange={(e) => setForm({ ...form, defaultTime: e.target.value })}
+                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-hover)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
+                />
               </div>
 
               {/* Duration + Guest Slots (side by side) */}
@@ -381,7 +393,10 @@ export default function ShowsPage() {
                 </div>
                 <div>
                   <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">
-                    Guest Slots
+                    <div className="flex items-center gap-1.5">
+                      <span>Guest Slots</span>
+                      <InfoTooltip text="External guest spots per episode. The invite system uses this to calculate fill rate." />
+                    </div>
                   </label>
                   <input
                     type="number"
@@ -401,7 +416,7 @@ export default function ShowsPage() {
             <div className="flex items-center justify-end gap-3 border-t border-[var(--border-subtle)] px-6 py-4">
               <button
                 onClick={closeModal}
-                className="rounded-lg border border-[var(--border)] bg-transparent px-4 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:border-[#444444] hover:text-[var(--text-primary)]"
+                className="rounded-lg border border-[var(--border)] bg-transparent px-4 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border)] hover:text-[var(--text-primary)]"
               >
                 Cancel
               </button>

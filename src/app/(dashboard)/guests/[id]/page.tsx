@@ -28,6 +28,7 @@ import {
   ArrowUpRight,
   ArrowDownLeft,
 } from 'lucide-react';
+import { InfoTooltip } from '@/components/onboarding/info-tooltip';
 import { Avatar } from '@/components/shared/avatar';
 import { StatusBadge } from '@/components/shared/status-badge';
 import { TagInput } from '@/components/shared/tag-input';
@@ -720,6 +721,17 @@ const TEMPERATURE_TAG_CONFIG: Record<TemperatureTag, { label: string; emoji: str
   unpredictable: { label: 'Unpredictable', emoji: '\uD83C\uDFB2', color: 'text-purple-400', bg: 'bg-purple-500/15 border-purple-500/30' },
 };
 
+// Temperature tag tooltip text
+const TEMP_TAG_TOOLTIPS: Record<string, string> = {
+  great_energy: 'Brings high energy and enthusiasm. Audience loves them.',
+  knowledgeable: 'Deep expertise in their field. Real insights, not just opinions.',
+  dead_energy: 'Low energy on-air. May need a stronger co-guest to balance.',
+  toxic: 'Has made inappropriate comments. Use extreme caution.',
+  hard_to_schedule: 'Frequently cancels or is difficult to pin down on dates.',
+  professional: 'Reliable, punctual, and easy to work with.',
+  unpredictable: 'Can be amazing or problematic. You never know what you\'ll get.',
+};
+
 // Partnership potential config
 const PARTNERSHIP_CONFIG: Record<Exclude<PartnershipPotential, 'none'>, { label: string; color: string; bg: string }> = {
   affiliate: { label: 'Affiliate', color: 'text-green-400', bg: 'bg-green-500/15 border-green-500/30' },
@@ -976,11 +988,14 @@ export default function GuestProfilePage() {
             {guest.flag === 'red_flag' && <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-orange-400" />}
             {guest.flag === 'caution' && <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-yellow-400" />}
             <div className="flex-1 min-w-0">
-              <p className={`text-sm font-semibold ${
-                guest.flag === 'blacklisted' ? 'text-red-400' : guest.flag === 'red_flag' ? 'text-orange-400' : 'text-yellow-400'
-              }`}>
-                {guest.flag === 'blacklisted' ? 'Blacklisted' : guest.flag === 'red_flag' ? 'Red Flag' : 'Caution'}
-              </p>
+              <div className="flex items-center gap-1.5">
+                <p className={`text-sm font-semibold ${
+                  guest.flag === 'blacklisted' ? 'text-red-400' : guest.flag === 'red_flag' ? 'text-orange-400' : 'text-yellow-400'
+                }`}>
+                  {guest.flag === 'blacklisted' ? 'Blacklisted' : guest.flag === 'red_flag' ? 'Red Flag' : 'Caution'}
+                </p>
+                <InfoTooltip text="Blacklisted = banned. Red Flag = serious concern. Caution = minor note from team." />
+              </div>
               {guest.flagReason && (
                 <p className={`mt-0.5 text-sm ${
                   guest.flag === 'blacklisted' ? 'text-red-300/80' : guest.flag === 'red_flag' ? 'text-orange-300/80' : 'text-yellow-300/80'
@@ -988,7 +1003,7 @@ export default function GuestProfilePage() {
                   {guest.flagReason}
                 </p>
               )}
-              <p className="mt-1 text-xs text-[#71717a]">
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">
                 Flagged by {guest.flaggedBy || 'Unknown'}
                 {guest.flaggedAt && <> on {formatDate(guest.flaggedAt)}</>}
               </p>
@@ -1042,13 +1057,17 @@ export default function GuestProfilePage() {
                     {formatNumber(guest.followerCount)} followers
                   </span>
                 )}
-                <StatusBadge status={guest.lifecycleStage} />
+                <div className="flex items-center gap-1.5">
+                  <StatusBadge status={guest.lifecycleStage} />
+                  <InfoTooltip text="Prospect = new lead. Contacted = reached out. Responded = replied. Appeared = been on a show. Retained = repeat. Advocate = promotes Wolf." />
+                </div>
                 {guest.qualityScore !== null && (
                   <span
                     className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-lg font-bold ${qualityColor(guest.qualityScore)} ${qualityBg(guest.qualityScore)}`}
                   >
                     <Star className="h-4 w-4" />
                     {guest.qualityScore.toFixed(1)}
+                    <InfoTooltip text="Quality Score (0-10). Based on post-show ratings, audience engagement, and team feedback." />
                   </span>
                 )}
               </div>
@@ -1113,7 +1132,12 @@ export default function GuestProfilePage() {
                   : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]'
               }`}
             >
-              {tab.label}
+              <span className="inline-flex items-center gap-1.5">
+                {tab.label}
+                {tab.key === 'conversations' && (
+                  <InfoTooltip text="Every DM and email between the team and this guest, across all accounts." />
+                )}
+              </span>
               {activeTab === tab.key && (
                 <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#0E61FC]" />
               )}
@@ -1159,7 +1183,10 @@ export default function GuestProfilePage() {
             {/* Temperature Tags */}
             <div>
               <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
-                Temperature Tags
+                <div className="flex items-center gap-1.5">
+                  <span>Temperature Tags</span>
+                  <InfoTooltip text="Quick labels for what this guest is like on-air. Helps the team know what to expect." />
+                </div>
               </h3>
               <div className="flex flex-wrap gap-2">
                 {(Object.keys(TEMPERATURE_TAG_CONFIG) as TemperatureTag[]).map((tag) => {
@@ -1172,11 +1199,12 @@ export default function GuestProfilePage() {
                       className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all ${
                         isActive
                           ? `${cfg.bg} ${cfg.color}`
-                          : 'border-[#262626] bg-[#1a1a1a] text-[#71717a] hover:border-[#333333] hover:text-[#a1a1aa]'
+                          : 'border-[var(--border)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:border-[var(--border)] hover:text-[var(--text-tertiary)]'
                       }`}
                     >
                       <span>{cfg.emoji}</span>
                       {cfg.label}
+                      {TEMP_TAG_TOOLTIPS[tag] && <InfoTooltip text={TEMP_TAG_TOOLTIPS[tag]} position="bottom" />}
                     </button>
                   );
                 })}
@@ -1186,7 +1214,10 @@ export default function GuestProfilePage() {
             {/* Partnership Potential */}
             <div>
               <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
-                Partnership Potential
+                <div className="flex items-center gap-1.5">
+                  <span>Partnership Potential</span>
+                  <InfoTooltip text="Business opportunities beyond appearances — affiliates, sponsors, collaborators." />
+                </div>
               </h3>
               <div className="flex flex-wrap gap-2">
                 {(Object.keys(PARTNERSHIP_CONFIG) as Exclude<PartnershipPotential, 'none'>[]).map((p) => {
@@ -1199,7 +1230,7 @@ export default function GuestProfilePage() {
                       className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all ${
                         isActive
                           ? `${cfg.bg} ${cfg.color}`
-                          : 'border-[#262626] bg-[#1a1a1a] text-[#71717a] hover:border-[#333333] hover:text-[#a1a1aa]'
+                          : 'border-[var(--border)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:border-[var(--border)] hover:text-[var(--text-tertiary)]'
                       }`}
                     >
                       {cfg.label}
@@ -1211,7 +1242,7 @@ export default function GuestProfilePage() {
               <div className="mt-3">
                 <button
                   onClick={() => setShowPartnershipNotes((p) => !p)}
-                  className="inline-flex items-center gap-1 text-xs text-[#71717a] hover:text-[#a1a1aa] transition-colors"
+                  className="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-tertiary)] transition-colors"
                 >
                   {showPartnershipNotes ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
                   Partnership Notes
@@ -1226,7 +1257,7 @@ export default function GuestProfilePage() {
                     }
                     placeholder="Add partnership notes..."
                     rows={2}
-                    className="mt-2 w-full rounded-lg border border-[#262626] bg-[#1a1a1a] px-3 py-2 text-sm text-white placeholder-[#71717a] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC] resize-none"
+                    className="mt-2 w-full rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC] resize-none"
                   />
                 )}
               </div>
@@ -1277,36 +1308,36 @@ export default function GuestProfilePage() {
 
               {/* Frequency */}
               <div>
-                <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-[#71717a]">
+                <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">
                   Frequency Preference
                 </h3>
-                <span className="text-sm capitalize text-[#a1a1aa]">
+                <span className="text-sm capitalize text-[var(--text-tertiary)]">
                   {guest.frequency || '\u2014'}
                 </span>
               </div>
 
               {/* Region */}
               <div>
-                <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-[#71717a]">
+                <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">
                   <span className="inline-flex items-center gap-1.5">
                     <Globe className="h-3.5 w-3.5" />
                     Region
                   </span>
                 </h3>
-                <span className="text-sm text-[#a1a1aa]">
+                <span className="text-sm text-[var(--text-tertiary)]">
                   {guest.region || '\u2014'}
                 </span>
               </div>
 
               {/* Timezone */}
               <div>
-                <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-[#71717a]">
+                <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">
                   <span className="inline-flex items-center gap-1.5">
                     <Clock className="h-3.5 w-3.5" />
                     Timezone
                   </span>
                 </h3>
-                <span className="text-sm text-[#a1a1aa]">
+                <span className="text-sm text-[var(--text-tertiary)]">
                   {guest.timezone ? getTimezoneLabel(guest.timezone) : '\u2014'}
                 </span>
                 {guest.timezone && (
@@ -1318,27 +1349,30 @@ export default function GuestProfilePage() {
 
               {/* Source */}
               <div>
-                <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-[#71717a]">
+                <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">
                   Source
                 </h3>
-                <span className="text-sm capitalize text-[#a1a1aa]">
+                <span className="text-sm capitalize text-[var(--text-tertiary)]">
                   {guest.source?.replace('_', ' ') || '\u2014'}
                 </span>
               </div>
 
               {/* Response Rate */}
               <div>
-                <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-[#71717a]">
-                  Response Rate
+                <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">
+                  <div className="flex items-center gap-1.5">
+                    <span>Response Rate</span>
+                    <InfoTooltip text="Percentage of your invites this guest has responded to. Low = hard to book." />
+                  </div>
                 </h3>
-                <span className="text-sm text-[#a1a1aa]">
+                <span className="text-sm text-[var(--text-tertiary)]">
                   {guest.responseRate !== null ? `${guest.responseRate}%` : '\u2014'}
                 </span>
               </div>
 
               {/* DMs Open */}
               <div>
-                <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-[#71717a]">
+                <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">
                   DMs Open
                 </h3>
                 <span className={`text-sm ${guest.dmsOpen ? 'text-green-400' : 'text-red-400'}`}>
@@ -1350,29 +1384,29 @@ export default function GuestProfilePage() {
             {/* Notes */}
             {guest.notes && (
               <div>
-                <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-[#71717a]">
+                <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">
                   Notes
                 </h3>
-                <p className="text-sm leading-relaxed text-[#a1a1aa]">{guest.notes}</p>
+                <p className="text-sm leading-relaxed text-[var(--text-tertiary)]">{guest.notes}</p>
               </div>
             )}
 
             {/* Quick stats */}
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               {/* Appearances card — with windowed counts */}
-              <div className="rounded-lg bg-[#0a0a0a] border border-[#262626] p-4">
-                <div className="flex items-center gap-2 text-[#71717a]">
+              <div className="rounded-lg bg-[var(--bg)] border border-[var(--border)] p-4">
+                <div className="flex items-center gap-2 text-[var(--text-secondary)]">
                   <Calendar className="h-4 w-4" />
                   <span className="text-xs uppercase tracking-wider">Appearances</span>
                 </div>
-                <p className="mt-1 text-2xl font-bold text-white">
+                <p className="mt-1 text-2xl font-bold text-[var(--text-primary)]">
                   {guest.totalAppearances ?? 0}
                 </p>
                 <div className="mt-2 space-y-0.5">
-                  <p className="text-[11px] text-[#71717a]">
-                    30d: <span className="text-[#a1a1aa]">{guest.appearancesLast30Days}</span>
-                    {' / '}60d: <span className="text-[#a1a1aa]">{guest.appearancesLast60Days}</span>
-                    {' / '}90d: <span className="text-[#a1a1aa]">{guest.appearancesLast90Days}</span>
+                  <p className="text-[11px] text-[var(--text-secondary)]">
+                    30d: <span className="text-[var(--text-tertiary)]">{guest.appearancesLast30Days}</span>
+                    {' / '}60d: <span className="text-[var(--text-tertiary)]">{guest.appearancesLast60Days}</span>
+                    {' / '}90d: <span className="text-[var(--text-tertiary)]">{guest.appearancesLast90Days}</span>
                   </p>
                 </div>
                 {guest.isRotationCandidate && (
@@ -1388,35 +1422,35 @@ export default function GuestProfilePage() {
                   </span>
                 )}
               </div>
-              <div className="rounded-lg bg-[#0a0a0a] border border-[#262626] p-4">
-                <div className="flex items-center gap-2 text-[#71717a]">
+              <div className="rounded-lg bg-[var(--bg)] border border-[var(--border)] p-4">
+                <div className="flex items-center gap-2 text-[var(--text-secondary)]">
                   <Send className="h-4 w-4" />
                   <span className="text-xs uppercase tracking-wider">Invites</span>
                 </div>
-                <p className="mt-1 text-2xl font-bold text-white">
+                <p className="mt-1 text-2xl font-bold text-[var(--text-primary)]">
                   {guest.invites.length}
                 </p>
               </div>
-              <div className="rounded-lg bg-[#0a0a0a] border border-[#262626] p-4">
-                <div className="flex items-center gap-2 text-[#71717a]">
+              <div className="rounded-lg bg-[var(--bg)] border border-[var(--border)] p-4">
+                <div className="flex items-center gap-2 text-[var(--text-secondary)]">
                   <Clock className="h-4 w-4" />
                   <span className="text-xs uppercase tracking-wider">Last Appeared</span>
                 </div>
-                <p className="mt-1 text-sm font-semibold text-white">
+                <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
                   {guest.lastAppearanceDate
                     ? formatRelative(guest.lastAppearanceDate)
                     : 'Never'}
                 </p>
                 {guest.daysSinceLastAppearance !== null && (
-                  <p className="mt-0.5 text-[11px] text-[#71717a]">{guest.daysSinceLastAppearance}d ago</p>
+                  <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">{guest.daysSinceLastAppearance}d ago</p>
                 )}
               </div>
-              <div className="rounded-lg bg-[#0a0a0a] border border-[#262626] p-4">
-                <div className="flex items-center gap-2 text-[#71717a]">
+              <div className="rounded-lg bg-[var(--bg)] border border-[var(--border)] p-4">
+                <div className="flex items-center gap-2 text-[var(--text-secondary)]">
                   <MessageSquare className="h-4 w-4" />
                   <span className="text-xs uppercase tracking-wider">Last Contacted</span>
                 </div>
-                <p className="mt-1 text-sm font-semibold text-white">
+                <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
                   {guest.lastContactedDate
                     ? formatRelative(guest.lastContactedDate)
                     : 'Never'}
@@ -1431,27 +1465,28 @@ export default function GuestProfilePage() {
                   <span className="inline-flex items-center gap-1.5">
                     <TrendingUp className="h-3.5 w-3.5" />
                     Follower Growth
+                    <InfoTooltip text="Tracks this guest's follower count over time since first contact." />
                   </span>
                 </h3>
 
                 {/* Summary cards */}
                 <div className="mb-4 grid grid-cols-3 gap-3">
-                  <div className="rounded-lg border border-[#262626] bg-[#0a0a0a] p-3">
-                    <p className="text-[11px] uppercase tracking-wider text-[#71717a]">At First Contact</p>
-                    <p className="mt-1 text-lg font-bold text-white">
+                  <div className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3">
+                    <p className="text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">At First Contact</p>
+                    <p className="mt-1 text-lg font-bold text-[var(--text-primary)]">
                       {guest.followerCountAtFirstContact !== null
                         ? formatNumber(guest.followerCountAtFirstContact)
                         : '\u2014'}
                     </p>
                   </div>
-                  <div className="rounded-lg border border-[#262626] bg-[#0a0a0a] p-3">
-                    <p className="text-[11px] uppercase tracking-wider text-[#71717a]">Current</p>
-                    <p className="mt-1 text-lg font-bold text-white">
+                  <div className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3">
+                    <p className="text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">Current</p>
+                    <p className="mt-1 text-lg font-bold text-[var(--text-primary)]">
                       {guest.followerCount !== null ? formatNumber(guest.followerCount) : '\u2014'}
                     </p>
                   </div>
-                  <div className="rounded-lg border border-[#262626] bg-[#0a0a0a] p-3">
-                    <p className="text-[11px] uppercase tracking-wider text-[#71717a]">Growth</p>
+                  <div className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3">
+                    <p className="text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">Growth</p>
                     <p className={`mt-1 text-lg font-bold ${followerGrowth >= 0 ? 'text-green-400' : 'text-red-400'}`}>
                       {followerGrowth >= 0 ? '+' : ''}{formatNumber(followerGrowth)}{' '}
                       <span className="text-sm font-normal">({followerGrowthPct}%)</span>
@@ -1461,21 +1496,21 @@ export default function GuestProfilePage() {
 
                 {/* Snapshots table */}
                 {guest.followerSnapshots.length > 0 && (
-                  <div className="overflow-x-auto rounded-lg border border-[#262626]">
+                  <div className="overflow-x-auto rounded-lg border border-[var(--border)]">
                     <table className="w-full text-left text-sm">
                       <thead>
-                        <tr className="border-b border-[#262626] bg-[#0a0a0a]">
-                          <th className="px-3 py-2 text-[11px] font-medium uppercase tracking-wider text-[#71717a]">Date</th>
-                          <th className="px-3 py-2 text-[11px] font-medium uppercase tracking-wider text-[#71717a]">Count</th>
-                          <th className="px-3 py-2 text-[11px] font-medium uppercase tracking-wider text-[#71717a]">Source</th>
-                          <th className="px-3 py-2 text-[11px] font-medium uppercase tracking-wider text-[#71717a]">Show</th>
+                        <tr className="border-b border-[var(--border)] bg-[var(--bg)]">
+                          <th className="px-3 py-2 text-[11px] font-medium uppercase tracking-wider text-[var(--text-secondary)]">Date</th>
+                          <th className="px-3 py-2 text-[11px] font-medium uppercase tracking-wider text-[var(--text-secondary)]">Count</th>
+                          <th className="px-3 py-2 text-[11px] font-medium uppercase tracking-wider text-[var(--text-secondary)]">Source</th>
+                          <th className="px-3 py-2 text-[11px] font-medium uppercase tracking-wider text-[var(--text-secondary)]">Show</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#262626]">
+                      <tbody className="divide-y divide-[var(--border)]">
                         {[...guest.followerSnapshots].reverse().map((snap, idx) => (
-                          <tr key={idx} className="hover:bg-[#1a1a1a]">
-                            <td className="px-3 py-2 text-[#a1a1aa]">{formatDate(snap.date)}</td>
-                            <td className="px-3 py-2 font-medium text-white">{formatNumber(snap.count)}</td>
+                          <tr key={idx} className="hover:bg-[var(--bg-secondary)]">
+                            <td className="px-3 py-2 text-[var(--text-tertiary)]">{formatDate(snap.date)}</td>
+                            <td className="px-3 py-2 font-medium text-[var(--text-primary)]">{formatNumber(snap.count)}</td>
                             <td className="px-3 py-2">
                               <span className={`inline-block rounded px-1.5 py-0.5 text-[11px] font-medium ${
                                 snap.source === 'first_contact'
@@ -1484,12 +1519,12 @@ export default function GuestProfilePage() {
                                   ? 'bg-yellow-500/15 text-yellow-400'
                                   : snap.source === 'post_appearance'
                                   ? 'bg-green-500/15 text-green-400'
-                                  : 'bg-[#262626] text-[#71717a]'
+                                  : 'bg-[var(--border)] text-[var(--text-secondary)]'
                               }`}>
                                 {snap.source.replace('_', ' ')}
                               </span>
                             </td>
-                            <td className="px-3 py-2 text-[#71717a]">{snap.showName || '\u2014'}</td>
+                            <td className="px-3 py-2 text-[var(--text-secondary)]">{snap.showName || '\u2014'}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -1508,16 +1543,16 @@ export default function GuestProfilePage() {
 
         {/* Appearances */}
         {activeTab === 'appearances' && (
-          <div className="space-y-0 divide-y divide-[#262626]">
+          <div className="space-y-0 divide-y divide-[var(--border)]">
             {guest.appearances.length === 0 ? (
-              <p className="py-8 text-center text-sm text-[#71717a]">
+              <p className="py-8 text-center text-sm text-[var(--text-secondary)]">
                 No appearances yet.
               </p>
             ) : (
               guest.appearances.map((app) => (
                 <div key={app.id} className="flex items-start gap-4 py-4 first:pt-0 last:pb-0">
                   <div className="shrink-0 text-right">
-                    <p className="text-sm font-medium text-white">
+                    <p className="text-sm font-medium text-[var(--text-primary)]">
                       {formatDate(app.date)}
                     </p>
                   </div>
@@ -1527,7 +1562,7 @@ export default function GuestProfilePage() {
                         className="h-2.5 w-2.5 rounded-full shrink-0"
                         style={{ backgroundColor: app.showColor }}
                       />
-                      <span className="text-sm font-medium text-white">
+                      <span className="text-sm font-medium text-[var(--text-primary)]">
                         {app.showName}
                       </span>
                       {app.quickRating && (
@@ -1541,7 +1576,7 @@ export default function GuestProfilePage() {
                         {app.tags.map((tag) => (
                           <span
                             key={tag}
-                            className="rounded bg-[#1a1a1a] px-1.5 py-0.5 text-[11px] text-[#71717a]"
+                            className="rounded bg-[var(--bg-secondary)] px-1.5 py-0.5 text-[11px] text-[var(--text-secondary)]"
                           >
                             {tag}
                           </span>
@@ -1557,22 +1592,22 @@ export default function GuestProfilePage() {
 
         {/* Invites */}
         {activeTab === 'invites' && (
-          <div className="space-y-0 divide-y divide-[#262626]">
+          <div className="space-y-0 divide-y divide-[var(--border)]">
             {guest.invites.length === 0 ? (
-              <p className="py-8 text-center text-sm text-[#71717a]">
+              <p className="py-8 text-center text-sm text-[var(--text-secondary)]">
                 No invites sent yet.
               </p>
             ) : (
               guest.invites.map((inv) => (
                 <div key={inv.id} className="flex items-center gap-4 py-4 first:pt-0 last:pb-0">
                   <div className="shrink-0">
-                    <p className="text-sm font-medium text-white">
+                    <p className="text-sm font-medium text-[var(--text-primary)]">
                       {formatDate(inv.sentAt)}
                     </p>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm text-white">{inv.showName}</p>
-                    <p className="mt-0.5 text-xs text-[#71717a]">
+                    <p className="text-sm text-[var(--text-primary)]">{inv.showName}</p>
+                    <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
                       via {CHANNEL_LABELS[inv.channel] || inv.channel} &middot; Sent by{' '}
                       {inv.sentBy}
                     </p>
@@ -1588,8 +1623,8 @@ export default function GuestProfilePage() {
         {activeTab === 'conversations' && (
           <div className="space-y-6">
             {/* Communication Style */}
-            <div className="rounded-lg border border-[#262626] bg-[#0a0a0a] p-4">
-              <div className="mb-3 flex items-center gap-2 text-[#71717a]">
+            <div className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-4">
+              <div className="mb-3 flex items-center gap-2 text-[var(--text-secondary)]">
                 <MessageSquare className="h-4 w-4" />
                 <h3 className="text-xs font-medium uppercase tracking-wider">Communication Style</h3>
               </div>
@@ -1602,21 +1637,21 @@ export default function GuestProfilePage() {
                 }
                 placeholder="Add notes about how this guest prefers to communicate..."
                 rows={3}
-                className="w-full rounded-lg border border-[#262626] bg-[#1a1a1a] px-3 py-2 text-sm text-white placeholder-[#71717a] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC] resize-none"
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC] resize-none"
               />
             </div>
 
             {/* Conversation Timeline */}
             <div>
-              <h3 className="mb-3 text-xs font-medium uppercase tracking-wider text-[#71717a]">
+              <h3 className="mb-3 text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">
                 Conversation History
               </h3>
               {(!guest.conversationHistory || guest.conversationHistory.length === 0) ? (
-                <p className="py-8 text-center text-sm text-[#71717a]">
+                <p className="py-8 text-center text-sm text-[var(--text-secondary)]">
                   No conversation history yet.
                 </p>
               ) : (
-                <div className="space-y-0 divide-y divide-[#262626]">
+                <div className="space-y-0 divide-y divide-[var(--border)]">
                   {[...guest.conversationHistory]
                     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
                     .map((entry) => (
@@ -1637,18 +1672,18 @@ export default function GuestProfilePage() {
                         <div className="flex-1 min-w-0">
                           {/* Meta row */}
                           <div className="flex flex-wrap items-center gap-2 mb-1">
-                            <span className="text-xs text-[#a1a1aa]">{formatDate(entry.date)}</span>
-                            <span className="text-xs text-[#71717a]">From: {entry.fromAccount}</span>
-                            <span className="text-xs text-[#71717a]">by {entry.sentBy}</span>
+                            <span className="text-xs text-[var(--text-tertiary)]">{formatDate(entry.date)}</span>
+                            <span className="text-xs text-[var(--text-secondary)]">From: {entry.fromAccount}</span>
+                            <span className="text-xs text-[var(--text-secondary)]">by {entry.sentBy}</span>
                             <span className={`inline-block rounded px-1.5 py-0.5 text-[11px] font-medium ${
-                              CHANNEL_BADGE_COLORS[entry.channel] || 'bg-[#262626] text-[#71717a]'
+                              CHANNEL_BADGE_COLORS[entry.channel] || 'bg-[var(--border)] text-[var(--text-secondary)]'
                             }`}>
                               {CHANNEL_LABELS[entry.channel] || entry.channel}
                             </span>
                           </div>
 
                           {/* Message preview */}
-                          <p className="text-sm text-[#a1a1aa] leading-relaxed line-clamp-3">
+                          <p className="text-sm text-[var(--text-tertiary)] leading-relaxed line-clamp-3">
                             {entry.messagePreview}
                           </p>
                         </div>
@@ -1668,18 +1703,18 @@ export default function GuestProfilePage() {
             className="absolute inset-0 bg-black/60 backdrop-blur-sm"
             onClick={() => setShowFlagModal(false)}
           />
-          <div className="relative z-10 w-full max-w-md rounded-xl border border-[#262626] bg-[#111111] p-6 shadow-2xl">
+          <div className="relative z-10 w-full max-w-md rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] p-6 shadow-2xl">
             <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-white">Flag Guest</h2>
+              <h2 className="text-lg font-semibold text-[var(--text-primary)]">Flag Guest</h2>
               <button
                 onClick={() => setShowFlagModal(false)}
-                className="rounded-lg p-1 text-[#71717a] transition-colors hover:bg-[#1a1a1a] hover:text-white"
+                className="rounded-lg p-1 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <p className="mb-4 text-sm text-[#a1a1aa]">
+            <p className="mb-4 text-sm text-[var(--text-tertiary)]">
               Set a flag level for {guest.name}. Red flags and blacklisted guests require a reason.
             </p>
 
@@ -1696,7 +1731,7 @@ export default function GuestProfilePage() {
                   className={`flex cursor-pointer items-start gap-3 rounded-lg border px-4 py-3 transition-colors ${
                     flagForm.flag === opt.value
                       ? 'border-[#0E61FC] bg-[#0E61FC]/5'
-                      : 'border-[#262626] bg-[#1a1a1a] hover:border-[#333333]'
+                      : 'border-[var(--border)] bg-[var(--bg-secondary)] hover:border-[var(--border)]'
                   }`}
                 >
                   <input
@@ -1705,11 +1740,11 @@ export default function GuestProfilePage() {
                     value={opt.value}
                     checked={flagForm.flag === opt.value}
                     onChange={() => setFlagForm((f) => ({ ...f, flag: opt.value }))}
-                    className="mt-0.5 h-4 w-4 border-[#333333] bg-[#1a1a1a] text-[#0E61FC] focus:ring-[#0E61FC] focus:ring-offset-0"
+                    className="mt-0.5 h-4 w-4 border-[var(--border)] bg-[var(--bg-secondary)] text-[#0E61FC] focus:ring-[#0E61FC] focus:ring-offset-0"
                   />
                   <div>
                     <p className={`text-sm font-medium ${opt.color}`}>{opt.label}</p>
-                    <p className="text-xs text-[#71717a]">{opt.desc}</p>
+                    <p className="text-xs text-[var(--text-secondary)]">{opt.desc}</p>
                   </div>
                 </label>
               ))}
@@ -1717,7 +1752,7 @@ export default function GuestProfilePage() {
 
             {/* Reason textarea */}
             <div className="mb-6">
-              <label className="mb-1.5 block text-sm font-medium text-[#a1a1aa]">
+              <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">
                 Reason {flagNeedsReason && <span className="text-red-400">*</span>}
               </label>
               <textarea
@@ -1725,14 +1760,14 @@ export default function GuestProfilePage() {
                 onChange={(e) => setFlagForm((f) => ({ ...f, reason: e.target.value }))}
                 placeholder={flagNeedsReason ? 'Reason is required...' : 'Optional reason...'}
                 rows={3}
-                className="w-full rounded-lg border border-[#262626] bg-[#1a1a1a] px-3 py-2 text-sm text-white placeholder-[#71717a] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC] resize-none"
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC] resize-none"
               />
             </div>
 
             <div className="flex items-center justify-end gap-3">
               <button
                 onClick={() => setShowFlagModal(false)}
-                className="rounded-lg border border-[#262626] bg-transparent px-4 py-2 text-sm font-medium text-[#a1a1aa] transition-colors hover:bg-[#1a1a1a] hover:text-white"
+                className="rounded-lg border border-[var(--border)] bg-transparent px-4 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)]"
               >
                 Cancel
               </button>
@@ -1769,12 +1804,12 @@ export default function GuestProfilePage() {
             className="absolute inset-0 bg-black/60 backdrop-blur-sm"
             onClick={() => setShowEditModal(false)}
           />
-          <div className="relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-[#262626] bg-[#111111] p-6 shadow-2xl">
+          <div className="relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] p-6 shadow-2xl">
             <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-white">Edit Guest</h2>
+              <h2 className="text-lg font-semibold text-[var(--text-primary)]">Edit Guest</h2>
               <button
                 onClick={() => setShowEditModal(false)}
-                className="rounded-lg p-1 text-[#71717a] transition-colors hover:bg-[#1a1a1a] hover:text-white"
+                className="rounded-lg p-1 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1783,29 +1818,29 @@ export default function GuestProfilePage() {
             <div className="space-y-4">
               {/* Name */}
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-[#a1a1aa]">
+                <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">
                   Name <span className="text-red-400">*</span>
                 </label>
                 <input
                   type="text"
                   value={editForm.name}
                   onChange={(e) => setEditForm((f) => ({ ...f, name: e.target.value }))}
-                  className="w-full rounded-lg border border-[#262626] bg-[#1a1a1a] px-3 py-2 text-sm text-white placeholder-[#71717a] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
+                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
                 />
               </div>
 
               {/* X Handle */}
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-[#a1a1aa]">
+                <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">
                   X Handle
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[#71717a]">@</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[var(--text-secondary)]">@</span>
                   <input
                     type="text"
                     value={editForm.xHandle}
                     onChange={(e) => setEditForm((f) => ({ ...f, xHandle: e.target.value.replace('@', '') }))}
-                    className="w-full rounded-lg border border-[#262626] bg-[#1a1a1a] py-2 pl-7 pr-3 text-sm text-white placeholder-[#71717a] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
+                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] py-2 pl-7 pr-3 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
                   />
                 </div>
               </div>
@@ -1813,21 +1848,21 @@ export default function GuestProfilePage() {
               {/* Email + Phone */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1.5 block text-sm font-medium text-[#a1a1aa]">Email</label>
+                  <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">Email</label>
                   <input
                     type="email"
                     value={editForm.email}
                     onChange={(e) => setEditForm((f) => ({ ...f, email: e.target.value }))}
-                    className="w-full rounded-lg border border-[#262626] bg-[#1a1a1a] px-3 py-2 text-sm text-white placeholder-[#71717a] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
+                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-sm font-medium text-[#a1a1aa]">Phone</label>
+                  <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">Phone</label>
                   <input
                     type="tel"
                     value={editForm.phone}
                     onChange={(e) => setEditForm((f) => ({ ...f, phone: e.target.value }))}
-                    className="w-full rounded-lg border border-[#262626] bg-[#1a1a1a] px-3 py-2 text-sm text-white placeholder-[#71717a] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
+                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
                   />
                 </div>
               </div>
@@ -1835,26 +1870,26 @@ export default function GuestProfilePage() {
               {/* Instagram + LinkedIn */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1.5 block text-sm font-medium text-[#a1a1aa]">Instagram Handle</label>
+                  <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">Instagram Handle</label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[#71717a]">@</span>
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[var(--text-secondary)]">@</span>
                     <input
                       type="text"
                       value={editForm.instagramHandle}
                       onChange={(e) => setEditForm((f) => ({ ...f, instagramHandle: e.target.value.replace('@', '') }))}
                       placeholder="handle"
-                      className="w-full rounded-lg border border-[#262626] bg-[#1a1a1a] py-2 pl-7 pr-3 text-sm text-white placeholder-[#71717a] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
+                      className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] py-2 pl-7 pr-3 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-sm font-medium text-[#a1a1aa]">LinkedIn URL</label>
+                  <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">LinkedIn URL</label>
                   <input
                     type="url"
                     value={editForm.linkedinUrl}
                     onChange={(e) => setEditForm((f) => ({ ...f, linkedinUrl: e.target.value }))}
                     placeholder="https://linkedin.com/in/..."
-                    className="w-full rounded-lg border border-[#262626] bg-[#1a1a1a] px-3 py-2 text-sm text-white placeholder-[#71717a] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
+                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
                   />
                 </div>
               </div>
@@ -1862,11 +1897,11 @@ export default function GuestProfilePage() {
               {/* Region + Timezone */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1.5 block text-sm font-medium text-[#a1a1aa]">Region</label>
+                  <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">Region</label>
                   <select
                     value={editForm.region}
                     onChange={(e) => setEditForm((f) => ({ ...f, region: e.target.value }))}
-                    className="w-full rounded-lg border border-[#262626] bg-[#1a1a1a] px-3 py-2 text-sm text-white focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
+                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
                   >
                     <option value="">Select region...</option>
                     {REGION_OPTIONS.map((r) => (
@@ -1875,11 +1910,11 @@ export default function GuestProfilePage() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-sm font-medium text-[#a1a1aa]">Timezone</label>
+                  <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">Timezone</label>
                   <select
                     value={editForm.timezone}
                     onChange={(e) => setEditForm((f) => ({ ...f, timezone: e.target.value }))}
-                    className="w-full rounded-lg border border-[#262626] bg-[#1a1a1a] px-3 py-2 text-sm text-white focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
+                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
                   >
                     <option value="">Select timezone...</option>
                     {TIMEZONE_OPTIONS.map((tz) => (
@@ -1891,18 +1926,18 @@ export default function GuestProfilePage() {
 
               {/* Bio */}
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-[#a1a1aa]">Bio</label>
+                <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">Bio</label>
                 <textarea
                   value={editForm.bio}
                   onChange={(e) => setEditForm((f) => ({ ...f, bio: e.target.value }))}
                   rows={2}
-                  className="w-full rounded-lg border border-[#262626] bg-[#1a1a1a] px-3 py-2 text-sm text-white placeholder-[#71717a] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC] resize-none"
+                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC] resize-none"
                 />
               </div>
 
               {/* Category Tags */}
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-[#a1a1aa]">Category Tags</label>
+                <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">Category Tags</label>
                 <TagInput
                   tags={editForm.categoryTags}
                   onChange={(tags) => setEditForm((f) => ({ ...f, categoryTags: tags }))}
@@ -1913,7 +1948,7 @@ export default function GuestProfilePage() {
 
               {/* Temperature Tags */}
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-[#a1a1aa]">Temperature Tags</label>
+                <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">Temperature Tags</label>
                 <div className="flex flex-wrap gap-2">
                   {(Object.keys(TEMPERATURE_TAG_CONFIG) as TemperatureTag[]).map((tag) => {
                     const cfg = TEMPERATURE_TAG_CONFIG[tag];
@@ -1926,7 +1961,7 @@ export default function GuestProfilePage() {
                         className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-all ${
                           isActive
                             ? `${cfg.bg} ${cfg.color}`
-                            : 'border-[#262626] bg-[#1a1a1a] text-[#71717a] hover:border-[#333333]'
+                            : 'border-[var(--border)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:border-[var(--border)]'
                         }`}
                       >
                         <span>{cfg.emoji}</span>
@@ -1939,7 +1974,7 @@ export default function GuestProfilePage() {
 
               {/* Partnership Potential */}
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-[#a1a1aa]">Partnership Potential</label>
+                <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">Partnership Potential</label>
                 <div className="flex flex-wrap gap-2">
                   {(Object.keys(PARTNERSHIP_CONFIG) as Exclude<PartnershipPotential, 'none'>[]).map((p) => {
                     const cfg = PARTNERSHIP_CONFIG[p];
@@ -1952,7 +1987,7 @@ export default function GuestProfilePage() {
                         className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-all ${
                           isActive
                             ? `${cfg.bg} ${cfg.color}`
-                            : 'border-[#262626] bg-[#1a1a1a] text-[#71717a] hover:border-[#333333]'
+                            : 'border-[var(--border)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:border-[var(--border)]'
                         }`}
                       >
                         {cfg.label}
@@ -1964,19 +1999,19 @@ export default function GuestProfilePage() {
 
               {/* Partnership Notes */}
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-[#a1a1aa]">Partnership Notes</label>
+                <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">Partnership Notes</label>
                 <textarea
                   value={editForm.partnershipNotes}
                   onChange={(e) => setEditForm((f) => ({ ...f, partnershipNotes: e.target.value }))}
                   rows={2}
                   placeholder="Notes about potential partnerships..."
-                  className="w-full rounded-lg border border-[#262626] bg-[#1a1a1a] px-3 py-2 text-sm text-white placeholder-[#71717a] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC] resize-none"
+                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC] resize-none"
                 />
               </div>
 
               {/* Content Type Fit */}
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-[#a1a1aa]">Content Type Fit</label>
+                <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">Content Type Fit</label>
                 <div className="flex flex-wrap gap-2">
                   {['spaces', 'livestream', 'recording'].map((type) => (
                     <label key={type} className="inline-flex items-center gap-2 cursor-pointer">
@@ -1984,9 +2019,9 @@ export default function GuestProfilePage() {
                         type="checkbox"
                         checked={editForm.contentTypeFit.includes(type)}
                         onChange={() => toggleEditContentType(type)}
-                        className="h-3.5 w-3.5 rounded border-[#333333] bg-[#1a1a1a] text-[#0E61FC] focus:ring-[#0E61FC] focus:ring-offset-0"
+                        className="h-3.5 w-3.5 rounded border-[var(--border)] bg-[var(--bg-secondary)] text-[#0E61FC] focus:ring-[#0E61FC] focus:ring-offset-0"
                       />
-                      <span className="text-sm capitalize text-[#a1a1aa]">{type}</span>
+                      <span className="text-sm capitalize text-[var(--text-tertiary)]">{type}</span>
                     </label>
                   ))}
                 </div>
@@ -1994,11 +2029,11 @@ export default function GuestProfilePage() {
 
               {/* Source */}
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-[#a1a1aa]">Source</label>
+                <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">Source</label>
                 <select
                   value={editForm.source}
                   onChange={(e) => setEditForm((f) => ({ ...f, source: e.target.value as GuestSource | '' }))}
-                  className="w-full rounded-lg border border-[#262626] bg-[#1a1a1a] px-3 py-2 text-sm text-white focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
+                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
                 >
                   <option value="">Select source...</option>
                   {SOURCE_OPTIONS.map((opt) => (
@@ -2009,24 +2044,24 @@ export default function GuestProfilePage() {
 
               {/* Communication Style */}
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-[#a1a1aa]">Communication Style</label>
+                <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">Communication Style</label>
                 <textarea
                   value={editForm.communicationStyle}
                   onChange={(e) => setEditForm((f) => ({ ...f, communicationStyle: e.target.value }))}
                   rows={2}
                   placeholder="How this guest prefers to communicate..."
-                  className="w-full rounded-lg border border-[#262626] bg-[#1a1a1a] px-3 py-2 text-sm text-white placeholder-[#71717a] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC] resize-none"
+                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC] resize-none"
                 />
               </div>
 
               {/* Notes */}
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-[#a1a1aa]">Notes</label>
+                <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">Notes</label>
                 <textarea
                   value={editForm.notes}
                   onChange={(e) => setEditForm((f) => ({ ...f, notes: e.target.value }))}
                   rows={2}
-                  className="w-full rounded-lg border border-[#262626] bg-[#1a1a1a] px-3 py-2 text-sm text-white placeholder-[#71717a] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC] resize-none"
+                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC] resize-none"
                 />
               </div>
             </div>
@@ -2034,7 +2069,7 @@ export default function GuestProfilePage() {
             <div className="mt-6 flex items-center justify-end gap-3">
               <button
                 onClick={() => setShowEditModal(false)}
-                className="rounded-lg border border-[#262626] bg-transparent px-4 py-2 text-sm font-medium text-[#a1a1aa] transition-colors hover:bg-[#1a1a1a] hover:text-white"
+                className="rounded-lg border border-[var(--border)] bg-transparent px-4 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)]"
               >
                 Cancel
               </button>
@@ -2080,24 +2115,24 @@ export default function GuestProfilePage() {
             className="absolute inset-0 bg-black/60 backdrop-blur-sm"
             onClick={() => setShowPauseModal(false)}
           />
-          <div className="relative z-10 w-full max-w-md rounded-xl border border-[#262626] bg-[#111111] p-6 shadow-2xl">
+          <div className="relative z-10 w-full max-w-md rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] p-6 shadow-2xl">
             <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-white">Pause Guest</h2>
+              <h2 className="text-lg font-semibold text-[var(--text-primary)]">Pause Guest</h2>
               <button
                 onClick={() => setShowPauseModal(false)}
-                className="rounded-lg p-1 text-[#71717a] transition-colors hover:bg-[#1a1a1a] hover:text-white"
+                className="rounded-lg p-1 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <p className="mb-4 text-sm text-[#a1a1aa]">
+            <p className="mb-4 text-sm text-[var(--text-tertiary)]">
               Pausing {guest.name} will exclude them from invite suggestions for the selected duration.
             </p>
 
             {/* Duration */}
             <div className="mb-4">
-              <label className="mb-2 block text-sm font-medium text-[#a1a1aa]">
+              <label className="mb-2 block text-sm font-medium text-[var(--text-secondary)]">
                 Duration
               </label>
               <div className="flex gap-3">
@@ -2107,7 +2142,7 @@ export default function GuestProfilePage() {
                     className={`flex-1 cursor-pointer rounded-lg border px-4 py-3 text-center text-sm font-medium transition-colors ${
                       pauseDuration === days
                         ? 'border-[#0E61FC] bg-[#0E61FC]/10 text-[#0E61FC]'
-                        : 'border-[#262626] bg-[#1a1a1a] text-[#a1a1aa] hover:border-[#333333]'
+                        : 'border-[var(--border)] bg-[var(--bg-secondary)] text-[var(--text-tertiary)] hover:border-[var(--border)]'
                     }`}
                   >
                     <input
@@ -2126,7 +2161,7 @@ export default function GuestProfilePage() {
 
             {/* Reason */}
             <div className="mb-6">
-              <label className="mb-1.5 block text-sm font-medium text-[#a1a1aa]">
+              <label className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">
                 Reason (optional)
               </label>
               <textarea
@@ -2134,14 +2169,14 @@ export default function GuestProfilePage() {
                 onChange={(e) => setPauseReason(e.target.value)}
                 placeholder="Why are you pausing this guest?"
                 rows={3}
-                className="w-full rounded-lg border border-[#262626] bg-[#1a1a1a] px-3 py-2 text-sm text-white placeholder-[#71717a] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC] resize-none"
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC] resize-none"
               />
             </div>
 
             <div className="flex items-center justify-end gap-3">
               <button
                 onClick={() => setShowPauseModal(false)}
-                className="rounded-lg border border-[#262626] bg-transparent px-4 py-2 text-sm font-medium text-[#a1a1aa] transition-colors hover:bg-[#1a1a1a] hover:text-white"
+                className="rounded-lg border border-[var(--border)] bg-transparent px-4 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)]"
               >
                 Cancel
               </button>

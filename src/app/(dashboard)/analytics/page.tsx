@@ -10,6 +10,7 @@ import {
   Star,
   Trophy,
 } from 'lucide-react';
+import { InfoTooltip } from '@/components/onboarding/info-tooltip';
 import { StatCard } from '@/components/analytics/stats-cards';
 import {
   CreatorScorecard,
@@ -191,7 +192,10 @@ export default function AnalyticsPage() {
           className="mb-5 text-lg font-semibold"
           style={{ color: 'var(--text-primary)' }}
         >
-          Guest Lifecycle Funnel
+          <div className="flex items-center gap-1.5">
+            <span>Guest Lifecycle Funnel</span>
+            <InfoTooltip text="Guest pipeline from first contact to loyal advocate. Each bar = guests at that stage." />
+          </div>
         </h2>
         <div className="space-y-3">
           {FUNNEL_STAGES.map((stage) => {
@@ -257,7 +261,10 @@ export default function AnalyticsPage() {
           className="mb-5 text-lg font-semibold"
           style={{ color: 'var(--text-primary)' }}
         >
-          Creator Scorecard
+          <div className="flex items-center gap-1.5">
+            <span>Creator Scorecard</span>
+            <InfoTooltip text="Team member performance. Who's booking the most guests with the best response rates." />
+          </div>
         </h2>
         <CreatorScorecard creators={CREATORS} />
       </section>

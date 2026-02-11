@@ -16,6 +16,7 @@ import {
   Pencil,
   Trash2,
 } from 'lucide-react';
+import { InfoTooltip } from '@/components/onboarding/info-tooltip';
 import { useTheme } from '@/lib/theme';
 import type { DmTemplate, DmTemplateCategory } from '@/types';
 
@@ -341,12 +342,15 @@ export default function SettingsPage() {
         {activeTab === 'templates' && (
           <div className="space-y-6">
             <div className="flex items-center justify-between">
-              <p
-                className="text-sm font-medium"
-                style={{ color: 'var(--text-secondary)' }}
-              >
-                Manage your DM templates for guest outreach.
-              </p>
+              <div className="flex items-center gap-1.5">
+                <p
+                  className="text-sm font-medium"
+                  style={{ color: 'var(--text-secondary)' }}
+                >
+                  Manage your DM templates for guest outreach.
+                </p>
+                <InfoTooltip text="Reusable message templates with variables like {guest_name} and {show_name} that auto-fill when composing a DM." />
+              </div>
               <button
                 onClick={handleAddTemplate}
                 className="focus-ring flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium text-white transition-colors"
@@ -538,12 +542,15 @@ export default function SettingsPage() {
                 border: '1px solid var(--border)',
               }}
             >
-              <p
-                className="text-xs font-semibold uppercase tracking-wider mb-2"
-                style={{ color: 'var(--text-tertiary)' }}
-              >
-                Available Variables
-              </p>
+              <div className="flex items-center gap-1.5 mb-2">
+                <p
+                  className="text-xs font-semibold uppercase tracking-wider"
+                  style={{ color: 'var(--text-tertiary)' }}
+                >
+                  Available Variables
+                </p>
+                <InfoTooltip text="{guest_name} = first name. {show_name} = show title. {date} = show date. {time} = show time." />
+              </div>
               <div className="flex flex-wrap gap-2">
                 {['{guest_name}', '{show_name}', '{date}', '{time}', '{personal_note}'].map(
                   (variable) => (
@@ -574,12 +581,15 @@ export default function SettingsPage() {
         {activeTab === 'intake' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <p
-                className="text-sm font-medium"
-                style={{ color: 'var(--text-secondary)' }}
-              >
-                Share these links with potential guests to collect their information.
-              </p>
+              <div className="flex items-center gap-1.5">
+                <p
+                  className="text-sm font-medium"
+                  style={{ color: 'var(--text-secondary)' }}
+                >
+                  Share these links with potential guests to collect their information.
+                </p>
+                <InfoTooltip text="Public signup links with QR codes for events. Scanned submissions appear in your guest database automatically." />
+              </div>
               <button
                 onClick={handleNewIntakeLink}
                 className="focus-ring flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium text-white transition-colors"

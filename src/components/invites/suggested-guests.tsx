@@ -14,6 +14,7 @@ import {
   AlertOctagon,
 } from 'lucide-react';
 import { Avatar } from '@/components/shared/avatar';
+import { InfoTooltip } from '@/components/onboarding/info-tooltip';
 import { formatNumber } from '@/lib/utils';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -105,12 +106,13 @@ const BREAKDOWN_ITEMS: {
   key: keyof ScoreBreakdown;
   label: string;
   icon: typeof Star;
+  tooltip: string;
 }[] = [
-  { key: 'categoryMatch', label: 'Category Match', icon: Zap },
-  { key: 'quality', label: 'Quality', icon: Star },
-  { key: 'recency', label: 'Recency', icon: Clock },
-  { key: 'responseRate', label: 'Response Rate', icon: TrendingUp },
-  { key: 'followers', label: 'Followers', icon: Users },
+  { key: 'categoryMatch', label: 'Category Match', icon: Zap, tooltip: 'How well this guest\'s expertise matches the show topic.' },
+  { key: 'quality', label: 'Quality', icon: Star, tooltip: 'Based on their overall quality score from past appearances.' },
+  { key: 'recency', label: 'Recency', icon: Clock, tooltip: 'Longer since last appearance = higher score to encourage rotation.' },
+  { key: 'responseRate', label: 'Response Rate', icon: TrendingUp, tooltip: 'How likely this guest is to respond to your invite.' },
+  { key: 'followers', label: 'Followers', icon: Users, tooltip: 'Larger audiences bring more listeners to the show.' },
 ];
 
 // ─── Guest Card Component ─────────────────────────────────────────────────────
@@ -130,13 +132,18 @@ function GuestSuggestionCard({
   const isRedFlag = guest.flag === 'red_flag';
 
   return (
-    <div className={`rounded-lg border bg-[#111111] p-4 transition-colors ${
-      isBlacklisted
-        ? 'border-[#ef4444]/40 opacity-60'
-        : isRedFlag
-          ? 'border-[#f97316]/30'
-          : 'border-[#262626] hover:border-[#333333]'
-    }`}>
+    <div
+      className={`rounded-lg border p-4 transition-colors ${
+        isBlacklisted
+          ? 'border-[#ef4444]/40 opacity-60'
+          : isRedFlag
+            ? 'border-[#f97316]/30'
+            : ''
+      }`}
+      style={{
+        backgroundColor: 'var(--bg-secondary)',
+        ...(!isBlacklisted && !isRedFlag ? { borderColor: 'var(--border)' } : {}),
+      }}>
       {/* ── Conditional Warning Banners ── */}
       {isBlacklisted && (
         <div className="mb-3 flex items-center gap-2 rounded-md bg-[#ef4444]/10 px-3 py-2">
@@ -168,6 +175,7 @@ function GuestSuggestionCard({
           <span className="text-xs font-medium text-[#f59e0b]">
             Schedule clash — already confirmed for another show on this day
           </span>
+          <InfoTooltip text="This guest is already booked for another show the same day." position="right" />
         </div>
       )}
 
@@ -189,10 +197,10 @@ function GuestSuggestionCard({
           <div className="flex items-center gap-2">
             <Avatar name={guest.name} size="sm" />
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-white">
+              <p className="truncate text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
                 {guest.name}
               </p>
-              <p className="truncate text-xs text-[#71717a]">
+              <p className="truncate text-xs" style={{ color: 'var(--text-secondary)' }}>
                 @{guest.xHandle}
               </p>
             </div>
@@ -200,20 +208,20 @@ function GuestSuggestionCard({
 
           {/* Quick stats */}
           <div className="mt-2.5 flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-1 text-xs text-[#a1a1aa]">
-              <Users className="h-3 w-3 text-[#71717a]" />
+            <span className="inline-flex items-center gap-1 text-xs text-[var(--text-tertiary)]">
+              <Users className="h-3 w-3 text-[var(--text-secondary)]" />
               {formatNumber(guest.followerCount)}
             </span>
-            <span className="inline-flex items-center gap-1 text-xs text-[#a1a1aa]">
-              <TrendingUp className="h-3 w-3 text-[#71717a]" />
+            <span className="inline-flex items-center gap-1 text-xs text-[var(--text-tertiary)]">
+              <TrendingUp className="h-3 w-3 text-[var(--text-secondary)]" />
               {guest.responseRate}%
             </span>
-            <span className="inline-flex items-center gap-1 text-xs text-[#a1a1aa]">
-              <Star className="h-3 w-3 text-[#71717a]" />
+            <span className="inline-flex items-center gap-1 text-xs text-[var(--text-tertiary)]">
+              <Star className="h-3 w-3 text-[var(--text-secondary)]" />
               {guest.totalAppearances} shows
             </span>
-            <span className="inline-flex items-center gap-1 text-xs text-[#a1a1aa]">
-              <Clock className="h-3 w-3 text-[#71717a]" />
+            <span className="inline-flex items-center gap-1 text-xs text-[var(--text-tertiary)]">
+              <Clock className="h-3 w-3 text-[var(--text-secondary)]" />
               {formatLastAppearance(guest.lastAppearance)}
             </span>
           </div>
@@ -223,7 +231,8 @@ function GuestSuggestionCard({
         <div className="flex shrink-0 items-center gap-2">
           <button
             onClick={onSkip}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#333333] text-[#71717a] transition-colors hover:border-[#444444] hover:text-white"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+            style={{ borderColor: 'var(--border)' }}
             title="Skip this guest"
           >
             <XIcon className="h-3.5 w-3.5" />
@@ -233,9 +242,10 @@ function GuestSuggestionCard({
             disabled={isBlacklisted}
             className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors ${
               isBlacklisted
-                ? 'cursor-not-allowed bg-[#333333] text-[#71717a]'
+                ? 'cursor-not-allowed'
                 : 'bg-[#0E61FC] text-white hover:bg-[#0A4FD4]'
             }`}
+            style={isBlacklisted ? { backgroundColor: 'var(--bg-hover)', color: 'var(--text-secondary)' } : undefined}
           >
             Invite
           </button>
@@ -244,20 +254,21 @@ function GuestSuggestionCard({
 
       {/* Score Breakdown (expandable) */}
       {expanded && (
-        <div className="mt-3 rounded-lg border border-[#262626] bg-[#0a0a0a] p-3">
-          <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-[#71717a]">
+        <div className="mt-3 rounded-lg border p-3" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }}>
+          <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-[var(--text-secondary)]">
             Score Breakdown
           </p>
           <div className="space-y-2">
-            {BREAKDOWN_ITEMS.map(({ key, label, icon: Icon }) => {
+            {BREAKDOWN_ITEMS.map(({ key, label, icon: Icon, tooltip }) => {
               const value = guest.scoreBreakdown[key];
               return (
                 <div key={key} className="flex items-center gap-2">
-                  <Icon className="h-3 w-3 shrink-0 text-[#71717a]" />
-                  <span className="w-28 shrink-0 text-xs text-[#a1a1aa]">
+                  <Icon className="h-3 w-3 shrink-0 text-[var(--text-secondary)]" />
+                  <span className="w-28 shrink-0 inline-flex items-center gap-1 text-xs text-[var(--text-tertiary)]">
                     {label}
+                    <InfoTooltip text={tooltip} />
                   </span>
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#262626]">
+                  <div className="h-1.5 flex-1 overflow-hidden rounded-full" style={{ backgroundColor: 'var(--border)' }}>
                     <div
                       className="h-full rounded-full transition-all"
                       style={{
@@ -271,7 +282,7 @@ function GuestSuggestionCard({
                       }}
                     />
                   </div>
-                  <span className="w-8 text-right text-xs font-medium text-[#a1a1aa]">
+                  <span className="w-8 text-right text-xs font-medium text-[var(--text-tertiary)]">
                     {value}
                   </span>
                 </div>
@@ -297,14 +308,17 @@ export function SuggestedGuests({
   return (
     <div className="flex h-full flex-col">
       {/* Header */}
-      <div className="border-b border-[#262626] px-6 py-4">
-        <h2 className="text-lg font-semibold text-white">
-          Suggested Guests for {showName}
-        </h2>
+      <div className="border-b px-6 py-4" style={{ borderColor: 'var(--border)' }}>
+        <div className="flex items-center gap-1.5">
+          <h2 className="text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>
+            Suggested Guests for {showName}
+          </h2>
+          <InfoTooltip text="Guests ranked by fit for this show. Higher score = better match." />
+        </div>
         <div className="mt-1 flex items-center gap-2">
-          <span className="text-sm text-[#a1a1aa]">{showDate}</span>
-          <span className="text-[#333333]">&middot;</span>
-          <span className="text-sm text-[#71717a]">
+          <span className="text-sm" style={{ color: 'var(--text-tertiary)' }}>{showDate}</span>
+          <span style={{ color: 'var(--border)' }}>&middot;</span>
+          <span className="text-sm text-[var(--text-secondary)]">
             Ranked by match score
           </span>
         </div>
@@ -325,20 +339,21 @@ export function SuggestedGuests({
 
         {guests.length === 0 && (
           <div className="flex flex-col items-center justify-center py-16 text-center">
-            <div className="mb-3 rounded-full bg-[#1a1a1a] p-3">
-              <Users className="h-6 w-6 text-[#71717a]" />
+            <div className="mb-3 rounded-full p-3" style={{ backgroundColor: 'var(--bg-secondary)' }}>
+              <Users className="h-6 w-6" style={{ color: 'var(--text-secondary)' }} />
             </div>
-            <p className="text-sm font-medium text-white mb-1">
+            <p className="text-sm font-medium mb-1" style={{ color: 'var(--text-primary)' }}>
               No more suggestions
             </p>
-            <p className="text-xs text-[#a1a1aa] max-w-xs mb-4">
+            <p className="text-xs text-[var(--text-tertiary)] max-w-xs mb-4">
               All suggested guests have been invited or skipped. Reset skipped guests or browse the full guest list.
             </p>
             <div className="flex items-center gap-2">
               {onResetSkipped && (
                 <button
                   onClick={onResetSkipped}
-                  className="rounded-lg border border-[#333333] px-3 py-2 text-xs font-medium text-[#a1a1aa] transition-colors hover:border-[#444444] hover:text-white"
+                  className="rounded-lg border px-3 py-2 text-xs font-medium transition-colors hover:text-[var(--text-primary)]"
+                  style={{ borderColor: 'var(--border)', color: 'var(--text-tertiary)' }}
                 >
                   Reset Skipped
                 </button>

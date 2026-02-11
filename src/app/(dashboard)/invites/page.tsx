@@ -13,6 +13,7 @@ import {
   Mic,
 } from 'lucide-react';
 import { StatusBadge } from '@/components/shared/status-badge';
+import { InfoTooltip } from '@/components/onboarding/info-tooltip';
 import {
   SuggestedGuests,
   type ScoredGuest,
@@ -656,9 +657,12 @@ export default function InvitesPage() {
           className="flex w-full items-center gap-2 px-6 py-3 text-left transition-colors hover:bg-[var(--bg-secondary)]"
         >
           <Users className="h-4 w-4 text-[var(--text-tertiary)]" />
-          <span className="text-sm font-semibold text-[var(--text-primary)]">
-            Team Invites
-          </span>
+          <div className="flex items-center gap-1.5">
+            <span className="text-sm font-semibold text-[var(--text-primary)]">
+              Team Invites
+            </span>
+            <InfoTooltip text="All pending invites across the team. See who sent what and whether the guest responded." />
+          </div>
           <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#0E61FC]/10 px-1.5 text-[11px] font-semibold text-[#0E61FC]">
             {DEMO_ACTIVE_INVITES.length}
           </span>
@@ -724,23 +728,27 @@ export default function InvitesPage() {
           {/* Panel Header + Filter Tabs */}
           <div className="shrink-0 border-b border-[var(--border-subtle)] px-4 py-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-                Upcoming Shows{' '}
-                <span className="text-[var(--text-tertiary)]">
-                  ({filteredBlocks.length})
-                </span>
-              </h2>
+              <div className="flex items-center gap-1.5">
+                <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                  Upcoming Shows{' '}
+                  <span className="text-[var(--text-tertiary)]">
+                    ({filteredBlocks.length})
+                  </span>
+                </h2>
+                <InfoTooltip text="Upcoming show episodes with empty guest slots. Click one to see suggested guests." />
+              </div>
             </div>
             <div className="mt-2 flex gap-1 rounded-lg border border-[var(--border-subtle)] p-0.5">
               <button
                 onClick={() => setFilterTab('needs_guests')}
-                className={`flex-1 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`flex-1 inline-flex items-center justify-center gap-1 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                   filterTab === 'needs_guests'
                     ? 'bg-[var(--bg-hover)] text-[var(--text-primary)]'
                     : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]'
                 }`}
               >
                 Needs Guests
+                <InfoTooltip text="Zero guests booked. This show needs attention." position="right" />
               </button>
               <button
                 onClick={() => setFilterTab('all')}
@@ -828,7 +836,12 @@ export default function InvitesPage() {
 
                     {/* Status badge + chevron */}
                     <div className="flex shrink-0 flex-col items-end gap-2">
-                      <StatusBadge status={block.status} />
+                      <div className="flex items-center gap-1">
+                        <StatusBadge status={block.status} />
+                        {block.status === 'partially_filled' && (
+                          <InfoTooltip text="Some guests confirmed but not all. Keep booking." position="left" />
+                        )}
+                      </div>
                       <ChevronRight
                         className={`h-4 w-4 transition-colors ${
                           isSelected

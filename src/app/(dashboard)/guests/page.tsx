@@ -8,6 +8,7 @@ import { StatusBadge } from '@/components/shared/status-badge';
 import { TagInput } from '@/components/shared/tag-input';
 import { EmptyState } from '@/components/shared/empty-state';
 import { GuestFiltersBar, DEFAULT_FILTERS, type GuestFilters } from '@/components/guests/guest-filters';
+import { InfoTooltip } from '@/components/onboarding/info-tooltip';
 import { formatNumber, formatRelative, formatDate } from '@/lib/utils';
 import type { Guest, GuestSource, LifecycleStage, PartnershipPotential } from '@/types';
 
@@ -1066,6 +1067,7 @@ function GuestsPage() {
         >
           <Eye className="h-3.5 w-3.5" />
           Watchlist
+          <InfoTooltip text="People you're scouting but haven't invited yet. Add notes about why they'd be a good fit." />
           <span className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${
             activeTab === 'watchlist' ? 'bg-white/20 text-white' : 'bg-[var(--bg-hover)] text-[var(--text-tertiary)]'
           }`}>
@@ -1124,10 +1126,16 @@ function GuestsPage() {
                         Region
                       </th>
                       <th className="hidden md:table-cell px-4 py-3 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
-                        Stage
+                        <div className="flex items-center gap-1">
+                          <span>Stage</span>
+                          <InfoTooltip text="Pipeline stage showing how engaged this guest is — from Prospect to Advocate." />
+                        </div>
                       </th>
                       <th className="hidden md:table-cell px-4 py-3 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
-                        Quality
+                        <div className="flex items-center gap-1">
+                          <span>Quality</span>
+                          <InfoTooltip text="8+ = excellent. 6-7 = good. Below 6 = needs improvement." />
+                        </div>
                       </th>
                       <th className="hidden lg:table-cell px-4 py-3 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
                         Last Appeared
