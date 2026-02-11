@@ -48,6 +48,98 @@ export type InviteChannel = 'dm' | 'x_dm' | 'email' | 'phone' | 'text' | 'in_per
 
 export type QuickRating = 'fire' | 'solid' | 'meh' | 'no_rebook';
 
+/* ──────────────────────────────────────────────
+   New Types — Team Meeting Requests (Feb 10)
+   ────────────────────────────────────────────── */
+
+// Guest flag/blacklist system
+export type GuestFlag = 'blacklisted' | 'red_flag' | 'caution' | 'none';
+
+// Temperature check tags
+export type TemperatureTag =
+  | 'great_energy'
+  | 'knowledgeable'
+  | 'dead_energy'
+  | 'toxic'
+  | 'hard_to_schedule'
+  | 'professional'
+  | 'unpredictable';
+
+// Partnership potential
+export type PartnershipPotential =
+  | 'affiliate'
+  | 'client'
+  | 'street_team'
+  | 'sponsor'
+  | 'collaborator'
+  | 'none';
+
+// Follower snapshot for growth tracking
+export interface FollowerSnapshot {
+  date: Date;
+  count: number;
+  source: 'first_contact' | 'pre_appearance' | 'post_appearance' | 'periodic';
+  showId?: string;
+  showName?: string;
+}
+
+// Post-show thank you tracking
+export type ThankYouStatus = 'pending' | 'sent' | 'skipped';
+
+export interface PostShowGuest {
+  guestId: string;
+  guestName: string;
+  xHandle: string | null;
+  thankYouStatus: ThankYouStatus;
+  thankYouSentAt: Date | null;
+  thankYouSentBy: string | null;
+  personalNote: string | null;
+}
+
+export interface PostShowReminder {
+  id: string;
+  showName: string;
+  showDate: Date;
+  completedAt: Date;
+  guests: PostShowGuest[];
+}
+
+// DM template categories
+export type DmTemplateCategory = 'invite' | 'follow_up' | 'thank_you' | 'custom';
+
+export interface DmTemplate {
+  id: string;
+  name: string;
+  category: DmTemplateCategory;
+  content: string;
+}
+
+// Active invite tracking (cross-team visibility)
+export interface ActiveInvite {
+  inviteId: string;
+  guestId: string;
+  guestName: string;
+  guestHandle: string;
+  sentBy: string;
+  sentFromAccount: string;
+  sentAt: Date;
+  showName: string;
+  showDate: Date;
+  status: InviteStatus;
+  channel: InviteChannel;
+}
+
+// Calendar guest reference (for content blocks)
+export interface ContentBlockGuest {
+  id: string;
+  name: string;
+  xHandle: string | null;
+}
+
+/* ──────────────────────────────────────────────
+   Guest Interface
+   ────────────────────────────────────────────── */
+
 export interface Guest {
   id: string;
   name: string;
@@ -75,4 +167,38 @@ export interface Guest {
   notes: string | null;
   createdAt: Date;
   updatedAt: Date;
+
+  // ─── Region / Timezone ───
+  region: string | null;
+  timezone: string | null;
+
+  // ─── Flag / Blacklist ───
+  flag: GuestFlag;
+  flagReason: string | null;
+  flaggedBy: string | null;
+  flaggedAt: Date | null;
+
+  // ─── Temperature Tags ───
+  temperatureTags: TemperatureTag[];
+
+  // ─── Partnership Potential ───
+  partnershipPotential: PartnershipPotential[];
+  partnershipNotes: string | null;
+
+  // ─── Invite Tracking ───
+  lastInvitedBy: string | null;
+  lastInvitedFromAccount: string | null;
+
+  // ─── Follower Growth ───
+  followerSnapshots: FollowerSnapshot[];
+  followerCountAtFirstContact: number | null;
+
+  // ─── Appearance Windows ───
+  appearancesLast30Days: number;
+  appearancesLast60Days: number;
+  appearancesLast90Days: number;
+
+  // ─── Rotation ───
+  daysSinceLastAppearance: number | null;
+  isRotationCandidate: boolean;
 }

@@ -2,12 +2,16 @@
    Guest Suggestion Scoring
    ────────────────────────────────────────────── */
 
+import type { GuestFlag } from '@/types';
+
 export interface ScoringInput {
   categoryTags?: string[];
   qualityScore?: number;
   lastAppearanceDate?: string | null;
   responseRate?: number;
   followerCount?: number;
+  flag?: GuestFlag;
+  daysSinceLastAppearance?: number;
 }
 
 /**
@@ -47,7 +51,18 @@ export function scoreGuest(
     10,
   );
 
-  return Math.round(
-    Math.min(categoryMatch + quality + recency + responseRate + followers, 100),
-  );
+  // Flag penalty
+  let flagPenalty = 0;
+  if (guest.flag === 'blacklisted') flagPenalty = -100;
+  else if (guest.flag === 'red_flag') flagPenalty = -30;
+  else if (guest.flag === 'caution') flagPenalty = -10;
+
+  // Rotation bonus: +5 if guest hasn't appeared in 90+ days
+  let rotationBonus = 0;
+  if (guest.daysSinceLastAppearance != null && guest.daysSinceLastAppearance >= 90) {
+    rotationBonus = 5;
+  }
+
+  const raw = categoryMatch + quality + recency + responseRate + followers + flagPenalty + rotationBonus;
+  return Math.round(Math.max(0, Math.min(raw, 100)));
 }

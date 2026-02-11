@@ -15,7 +15,12 @@ import {
   CheckCircle2,
   Send,
   Star,
+  Heart,
+  ExternalLink,
+  Check,
 } from 'lucide-react';
+import { Avatar } from '@/components/shared/avatar';
+import type { PostShowReminder, PostShowGuest, ThankYouStatus } from '@/types';
 
 /* ──────────────────────────────────────────────
    Demo data
@@ -133,12 +138,127 @@ const FORMAT_COLORS: Record<string, string> = {
   recording: '#AF52DE',
 };
 
+// ─── Post-Show Thank You Demo Data ───────────────────────────────────────────
+
+const NOW = new Date();
+
+function addDays(base: Date, days: number): Date {
+  const d = new Date(base);
+  d.setDate(d.getDate() + days);
+  return d;
+}
+
+const DEMO_COMPLETED_SHOWS_INITIAL: PostShowReminder[] = [
+  {
+    id: 'ps-1',
+    showName: 'Wolf Financial Daily Space',
+    showDate: NOW,
+    completedAt: NOW,
+    guests: [
+      {
+        guestId: 'g-1',
+        guestName: 'Anthony Pompliano',
+        xHandle: 'APompliano',
+        thankYouStatus: 'pending',
+        thankYouSentAt: null,
+        thankYouSentBy: null,
+        personalNote: null,
+      },
+      {
+        guestId: 'g-2',
+        guestName: 'Layah Heilpern',
+        xHandle: 'LayahHeilpern',
+        thankYouStatus: 'pending',
+        thankYouSentAt: null,
+        thankYouSentBy: null,
+        personalNote: null,
+      },
+      {
+        guestId: 'g-3',
+        guestName: 'Gareth Soloway',
+        xHandle: 'GarethSoloway',
+        thankYouStatus: 'pending',
+        thankYouSentAt: null,
+        thankYouSentBy: null,
+        personalNote: null,
+      },
+    ],
+  },
+  {
+    id: 'ps-2',
+    showName: 'Wolf Bitcoin Weekly',
+    showDate: addDays(NOW, -1),
+    completedAt: addDays(NOW, -1),
+    guests: [
+      {
+        guestId: 'g-4',
+        guestName: 'Wendy O',
+        xHandle: 'CryptoWendyO',
+        thankYouStatus: 'sent',
+        thankYouSentAt: addDays(NOW, -1),
+        thankYouSentBy: 'Evan',
+        personalNote: 'Great insights on BTC dominance!',
+      },
+      {
+        guestId: 'g-5',
+        guestName: 'Ben Armstrong',
+        xHandle: 'BenArmstrongDeFi',
+        thankYouStatus: 'pending',
+        thankYouSentAt: null,
+        thankYouSentBy: null,
+        personalNote: null,
+      },
+    ],
+  },
+];
+
 /* ──────────────────────────────────────────────
    Component
    ────────────────────────────────────────────── */
 
 export default function DashboardPage() {
   const [fabHovered, setFabHovered] = useState(false);
+  const [completedShows, setCompletedShows] = useState<PostShowReminder[]>(
+    DEMO_COMPLETED_SHOWS_INITIAL
+  );
+  const [noteInputs, setNoteInputs] = useState<Record<string, string>>({});
+  const [showNoteFor, setShowNoteFor] = useState<string | null>(null);
+
+  function handleSendThankYou(showId: string, guestId: string) {
+    const noteKey = `${showId}-${guestId}`;
+    const note = noteInputs[noteKey] || null;
+    setCompletedShows((prev) =>
+      prev.map((show) =>
+        show.id === showId
+          ? {
+              ...show,
+              guests: show.guests.map((g) =>
+                g.guestId === guestId
+                  ? {
+                      ...g,
+                      thankYouStatus: 'sent' as ThankYouStatus,
+                      thankYouSentAt: new Date(),
+                      thankYouSentBy: 'You',
+                      personalNote: note,
+                    }
+                  : g
+              ),
+            }
+          : show
+      )
+    );
+    setShowNoteFor(null);
+  }
+
+  function formatShowDate(date: Date): string {
+    const today = new Date();
+    const diffDays = Math.floor(
+      (today.getTime() - date.getTime()) / (1000 * 60 * 60 * 24)
+    );
+    if (diffDays === 0) return 'Today';
+    if (diffDays === 1) return 'Yesterday';
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
 
   const today = new Date().toLocaleDateString('en-US', {
     weekday: 'long',
@@ -330,6 +450,192 @@ export default function DashboardPage() {
           })}
         </div>
       </section>
+
+      {/* ── Post-Show Thank Yous ── */}
+      {completedShows.length > 0 && (
+        <section>
+          <div className="mb-4 flex items-center gap-2">
+            <Heart size={20} style={{ color: '#FF375F' }} />
+            <h2
+              className="text-lg font-semibold"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              Post-Show Thank Yous
+            </h2>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-1 lg:grid-cols-2">
+            {completedShows.map((show) => {
+              const pendingCount = show.guests.filter(
+                (g) => g.thankYouStatus === 'pending'
+              ).length;
+              return (
+                <div
+                  key={show.id}
+                  className="rounded-2xl p-5"
+                  style={{
+                    backgroundColor: 'var(--bg-secondary)',
+                    border: '1px solid var(--border-subtle)',
+                  }}
+                >
+                  {/* Show Header */}
+                  <div className="mb-4 flex items-start justify-between">
+                    <div>
+                      <h3
+                        className="text-sm font-semibold"
+                        style={{ color: 'var(--text-primary)' }}
+                      >
+                        {show.showName}
+                      </h3>
+                      <p
+                        className="mt-0.5 text-xs"
+                        style={{ color: 'var(--text-secondary)' }}
+                      >
+                        Completed {formatShowDate(show.completedAt)}
+                      </p>
+                    </div>
+                    {pendingCount > 0 && (
+                      <span
+                        className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                        style={{
+                          backgroundColor: '#FF375F15',
+                          color: '#FF375F',
+                        }}
+                      >
+                        {pendingCount} pending
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Guest List */}
+                  <div className="space-y-3">
+                    {show.guests.map((guest) => {
+                      const noteKey = `${show.id}-${guest.guestId}`;
+                      const isShowingNote = showNoteFor === noteKey;
+                      const isSent = guest.thankYouStatus === 'sent';
+
+                      return (
+                        <div key={guest.guestId}>
+                          <div className="flex items-center gap-3">
+                            <Avatar name={guest.guestName} size="sm" />
+                            <div className="min-w-0 flex-1">
+                              <p
+                                className="truncate text-sm font-medium"
+                                style={{ color: 'var(--text-primary)' }}
+                              >
+                                {guest.guestName}
+                              </p>
+                              {guest.xHandle && (
+                                <p
+                                  className="truncate text-xs"
+                                  style={{ color: 'var(--text-tertiary)' }}
+                                >
+                                  @{guest.xHandle}
+                                </p>
+                              )}
+                            </div>
+                            <div className="flex shrink-0 items-center gap-2">
+                              {isSent ? (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-[#22c55e]/10 px-2.5 py-1 text-xs font-medium text-[#22c55e]">
+                                  <Check size={12} />
+                                  Sent
+                                </span>
+                              ) : (
+                                <button
+                                  onClick={() => {
+                                    if (isShowingNote) {
+                                      handleSendThankYou(show.id, guest.guestId);
+                                    } else {
+                                      setShowNoteFor(noteKey);
+                                    }
+                                  }}
+                                  className="rounded-lg px-3 py-1.5 text-xs font-medium transition-colors"
+                                  style={{
+                                    backgroundColor: '#FF375F',
+                                    color: '#ffffff',
+                                  }}
+                                  onMouseEnter={(e) => {
+                                    e.currentTarget.style.backgroundColor = '#e0304f';
+                                  }}
+                                  onMouseLeave={(e) => {
+                                    e.currentTarget.style.backgroundColor = '#FF375F';
+                                  }}
+                                >
+                                  {isShowingNote ? 'Send' : 'Send Thank You'}
+                                </button>
+                              )}
+                              {guest.xHandle && (
+                                <a
+                                  href={`https://x.com/${guest.xHandle}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="flex h-8 w-8 items-center justify-center rounded-lg transition-colors"
+                                  style={{
+                                    border: '1px solid var(--border-subtle)',
+                                    color: 'var(--text-tertiary)',
+                                  }}
+                                  onMouseEnter={(e) => {
+                                    e.currentTarget.style.color = 'var(--text-primary)';
+                                    e.currentTarget.style.borderColor = 'var(--border)';
+                                  }}
+                                  onMouseLeave={(e) => {
+                                    e.currentTarget.style.color = 'var(--text-tertiary)';
+                                    e.currentTarget.style.borderColor = 'var(--border-subtle)';
+                                  }}
+                                  title="Open X profile"
+                                >
+                                  <ExternalLink size={14} />
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                          {/* Personal note input */}
+                          {isShowingNote && !isSent && (
+                            <div className="mt-2 ml-11">
+                              <input
+                                type="text"
+                                placeholder="Add a personal note (optional)..."
+                                value={noteInputs[noteKey] || ''}
+                                onChange={(e) =>
+                                  setNoteInputs((prev) => ({
+                                    ...prev,
+                                    [noteKey]: e.target.value,
+                                  }))
+                                }
+                                className="w-full rounded-lg px-3 py-2 text-xs outline-none transition-colors"
+                                style={{
+                                  backgroundColor: 'var(--bg-hover)',
+                                  border: '1px solid var(--border-subtle)',
+                                  color: 'var(--text-primary)',
+                                }}
+                                onFocus={(e) => {
+                                  e.currentTarget.style.borderColor = 'var(--accent)';
+                                }}
+                                onBlur={(e) => {
+                                  e.currentTarget.style.borderColor = 'var(--border-subtle)';
+                                }}
+                              />
+                            </div>
+                          )}
+                          {/* Show sent note if exists */}
+                          {isSent && guest.personalNote && (
+                            <p
+                              className="mt-1 ml-11 text-xs italic"
+                              style={{ color: 'var(--text-tertiary)' }}
+                            >
+                              &ldquo;{guest.personalNote}&rdquo;
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* ── Recent Activity ── */}
       <section>

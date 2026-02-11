@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { X, Radio, Video, Mic, UserPlus, CheckCircle, Clock, Users } from 'lucide-react';
+import { X, Radio, Video, Mic, UserPlus, CheckCircle, Clock, Users, ExternalLink, MessageSquare } from 'lucide-react';
 import { format } from 'date-fns';
 import { Avatar } from '@/components/shared/avatar';
 import { StatusBadge } from '@/components/shared/status-badge';
@@ -180,14 +180,39 @@ export function ContentBlockDialog({ block, open, onClose }: ContentBlockDialogP
                 {/* Confirmed guests */}
                 {block.confirmedGuests.map((guest) => (
                   <div
-                    key={guest}
+                    key={guest.id}
                     className="flex items-center gap-3 rounded-lg bg-[#111111] border border-[#262626] px-3 py-2.5"
                   >
-                    <Avatar name={guest} size="sm" />
-                    <span className="text-sm text-white flex-1">{guest}</span>
-                    <span className="text-[10px] font-medium text-[#22c55e] bg-[#22c55e]/10 rounded-full px-2 py-0.5">
-                      Confirmed
-                    </span>
+                    <Avatar name={guest.name} size="sm" />
+                    <div className="flex-1 min-w-0">
+                      <span className="text-sm text-white block truncate">{guest.name}</span>
+                      {guest.xHandle && (
+                        <span className="text-xs text-[#71717a]">@{guest.xHandle}</span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      {guest.xHandle && (
+                        <a
+                          href={`https://x.com/${guest.xHandle}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="p-1.5 rounded-md text-[#71717a] hover:text-[#0E61FC] hover:bg-[#0E61FC]/10 transition-colors"
+                          title={`View @${guest.xHandle} on X`}
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                      <button
+                        className="p-1.5 rounded-md text-[#71717a] hover:text-[#0E61FC] hover:bg-[#0E61FC]/10 transition-colors"
+                        title={`Send DM to ${guest.name}`}
+                        onClick={() => {/* DM placeholder */}}
+                      >
+                        <MessageSquare className="w-3.5 h-3.5" />
+                      </button>
+                      <span className="text-[10px] font-medium text-[#22c55e] bg-[#22c55e]/10 rounded-full px-2 py-0.5">
+                        Confirmed
+                      </span>
+                    </div>
                   </div>
                 ))}
 

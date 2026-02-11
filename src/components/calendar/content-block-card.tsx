@@ -1,7 +1,7 @@
 'use client';
 
 import { Radio, Video, Mic } from 'lucide-react';
-import type { ShowFormat, ContentBlockStatus } from '@/types';
+import type { ShowFormat, ContentBlockStatus, ContentBlockGuest } from '@/types';
 
 export interface ContentBlockCardData {
   id: string;
@@ -12,7 +12,7 @@ export interface ContentBlockCardData {
   timeStart: string;
   timeEnd: string;
   hostNames: string[];
-  confirmedGuests: string[];
+  confirmedGuests: ContentBlockGuest[];
   totalSlots: number;
   status: ContentBlockStatus;
   notes?: string;
@@ -97,12 +97,12 @@ export function ContentBlockCard({ block, onClick }: ContentBlockCardProps) {
               <div className="flex -space-x-1.5">
                 {block.confirmedGuests.slice(0, 3).map((guest) => (
                   <div
-                    key={guest}
+                    key={guest.id}
                     className="h-5 w-5 rounded-full bg-[var(--border-subtle)] border border-[var(--bg-secondary)] flex items-center justify-center"
-                    title={guest}
+                    title={guest.name}
                   >
                     <span className="text-[8px] font-medium text-[var(--text-secondary)]">
-                      {getInitials(guest)}
+                      {getInitials(guest.name)}
                     </span>
                   </div>
                 ))}

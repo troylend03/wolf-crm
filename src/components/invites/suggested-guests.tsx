@@ -9,6 +9,9 @@ import {
   Zap,
   ChevronRight,
   X as XIcon,
+  AlertTriangle,
+  Ban,
+  AlertOctagon,
 } from 'lucide-react';
 import { Avatar } from '@/components/shared/avatar';
 import { formatNumber } from '@/lib/utils';
@@ -34,6 +37,16 @@ export interface ScoredGuest {
   followerCount: number;
   responseRate: number;
   totalAppearances: number;
+  activeInvite?: {
+    sentBy: string;
+    sentAt: string;
+    showName: string;
+    status: string;
+    account: string;
+  } | null;
+  flag?: string;
+  flagReason?: string;
+  scheduleClash?: boolean;
 }
 
 interface SuggestedGuestsProps {
@@ -113,9 +126,51 @@ function GuestSuggestionCard({
 }) {
   const [expanded, setExpanded] = useState(false);
   const scoreColors = getScoreColor(guest.score);
+  const isBlacklisted = guest.flag === 'blacklisted';
+  const isRedFlag = guest.flag === 'red_flag';
 
   return (
-    <div className="rounded-lg border border-[#262626] bg-[#111111] p-4 transition-colors hover:border-[#333333]">
+    <div className={`rounded-lg border bg-[#111111] p-4 transition-colors ${
+      isBlacklisted
+        ? 'border-[#ef4444]/40 opacity-60'
+        : isRedFlag
+          ? 'border-[#f97316]/30'
+          : 'border-[#262626] hover:border-[#333333]'
+    }`}>
+      {/* ── Conditional Warning Banners ── */}
+      {isBlacklisted && (
+        <div className="mb-3 flex items-center gap-2 rounded-md bg-[#ef4444]/10 px-3 py-2">
+          <Ban className="h-4 w-4 shrink-0 text-[#ef4444]" />
+          <span className="text-xs font-semibold text-[#ef4444]">
+            BLACKLISTED — Do not invite
+          </span>
+        </div>
+      )}
+      {isRedFlag && (
+        <div className="mb-3 flex items-center gap-2 rounded-md bg-[#f97316]/10 px-3 py-2">
+          <AlertOctagon className="h-4 w-4 shrink-0 text-[#f97316]" />
+          <span className="text-xs font-semibold text-[#f97316]">
+            RED FLAG: {guest.flagReason}
+          </span>
+        </div>
+      )}
+      {guest.activeInvite && !isBlacklisted && (
+        <div className="mb-3 flex items-center gap-2 rounded-md bg-[#f59e0b]/10 px-3 py-2">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-[#f59e0b]" />
+          <span className="text-xs font-medium text-[#f59e0b]">
+            Already invited by {guest.activeInvite.sentBy} for {guest.activeInvite.showName} ({guest.activeInvite.status.replace('_', ' ')})
+          </span>
+        </div>
+      )}
+      {guest.scheduleClash && (
+        <div className="mb-3 flex items-center gap-2 rounded-md bg-[#f59e0b]/10 px-3 py-2">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-[#f59e0b]" />
+          <span className="text-xs font-medium text-[#f59e0b]">
+            Schedule clash — already confirmed for another show on this day
+          </span>
+        </div>
+      )}
+
       <div className="flex items-start gap-3">
         {/* Score Badge */}
         <button
@@ -175,7 +230,12 @@ function GuestSuggestionCard({
           </button>
           <button
             onClick={onInvite}
-            className="rounded-lg bg-[#0E61FC] px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#0A4FD4]"
+            disabled={isBlacklisted}
+            className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors ${
+              isBlacklisted
+                ? 'cursor-not-allowed bg-[#333333] text-[#71717a]'
+                : 'bg-[#0E61FC] text-white hover:bg-[#0A4FD4]'
+            }`}
           >
             Invite
           </button>

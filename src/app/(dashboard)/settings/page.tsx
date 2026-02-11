@@ -12,8 +12,12 @@ import {
   Sun,
   Moon,
   Twitter,
+  MessageSquare,
+  Pencil,
+  Trash2,
 } from 'lucide-react';
 import { useTheme } from '@/lib/theme';
+import type { DmTemplate, DmTemplateCategory } from '@/types';
 
 /* ──────────────────────────────────────────────
    Tab definitions
@@ -21,6 +25,7 @@ import { useTheme } from '@/lib/theme';
 
 const TABS = [
   { id: 'general', label: 'General', icon: Settings },
+  { id: 'templates', label: 'DM Templates', icon: MessageSquare },
   { id: 'intake', label: 'Intake Links', icon: Link2 },
   { id: 'notifications', label: 'Notifications', icon: Bell },
   { id: 'integrations', label: 'Integrations', icon: Plug },
@@ -63,6 +68,44 @@ export default function SettingsPage() {
   const [dmNotifs, setDmNotifs] = useState(true);
   const [inAppNotifs, setInAppNotifs] = useState(true);
 
+  /* DM Templates tab state */
+  const [templates, setTemplates] = useState<DmTemplate[]>([
+    {
+      id: 'tpl-1',
+      name: 'Standard Invite',
+      category: 'invite',
+      content: 'Hey {guest_name}! We\'d love to have you on {show_name} on {date} at {time}. Would you be down to join us? Let me know!',
+    },
+    {
+      id: 'tpl-2',
+      name: 'Premium Invite',
+      category: 'invite',
+      content: 'Hi {guest_name}, big fan of your work! We\'re hosting {show_name} on {date} at {time} and think your insights would be incredible. Would you be interested in joining as a featured guest? {personal_note}',
+    },
+    {
+      id: 'tpl-3',
+      name: 'Post-Show Thank You',
+      category: 'thank_you',
+      content: 'Hey {guest_name}! Just wanted to say thank you so much for coming on {show_name} today. You absolutely crushed it! We\'d love to have you back anytime.',
+    },
+    {
+      id: 'tpl-4',
+      name: 'Premium Thank You',
+      category: 'thank_you',
+      content: 'Hi {guest_name}, thank you for joining {show_name} on {date}. The audience loved your segment! {personal_note} Looking forward to having you back soon.',
+    },
+    {
+      id: 'tpl-5',
+      name: 'Gentle Follow-Up',
+      category: 'follow_up',
+      content: 'Hey {guest_name}! Just following up on our earlier message about {show_name}. We\'d still love to have you on if you\'re available. No pressure at all — just let us know!',
+    },
+  ]);
+  const [editingTemplateId, setEditingTemplateId] = useState<string | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editContent, setEditContent] = useState('');
+  const [editCategory, setEditCategory] = useState<DmTemplateCategory>('invite');
+
   /* Integrations tab state */
   const [xConnected] = useState(false);
   const [webhookUrl, setWebhookUrl] = useState('');
@@ -84,6 +127,47 @@ export default function SettingsPage() {
     },
     [],
   );
+
+  const handleStartEdit = useCallback((template: DmTemplate) => {
+    setEditingTemplateId(template.id);
+    setEditName(template.name);
+    setEditContent(template.content);
+    setEditCategory(template.category);
+  }, []);
+
+  const handleSaveEdit = useCallback(() => {
+    if (!editingTemplateId) return;
+    setTemplates((prev) =>
+      prev.map((t) =>
+        t.id === editingTemplateId
+          ? { ...t, name: editName, content: editContent, category: editCategory }
+          : t
+      )
+    );
+    setEditingTemplateId(null);
+  }, [editingTemplateId, editName, editContent, editCategory]);
+
+  const handleCancelEdit = useCallback(() => {
+    setEditingTemplateId(null);
+  }, []);
+
+  const handleDeleteTemplate = useCallback((id: string) => {
+    if (window.confirm('Are you sure you want to delete this template?')) {
+      setTemplates((prev) => prev.filter((t) => t.id !== id));
+      if (editingTemplateId === id) setEditingTemplateId(null);
+    }
+  }, [editingTemplateId]);
+
+  const handleAddTemplate = useCallback(() => {
+    const newTemplate: DmTemplate = {
+      id: `tpl-${Date.now()}`,
+      name: 'New Template',
+      category: 'custom',
+      content: '',
+    };
+    setTemplates((prev) => [...prev, newTemplate]);
+    handleStartEdit(newTemplate);
+  }, [handleStartEdit]);
 
   const handleNewIntakeLink = useCallback(() => {
     const newCode = `link-${Date.now().toString(36)}`;
@@ -249,6 +333,239 @@ export default function SettingsPage() {
                   Click to switch
                 </span>
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* ────── DM Templates ────── */}
+        {activeTab === 'templates' && (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <p
+                className="text-sm font-medium"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                Manage your DM templates for guest outreach.
+              </p>
+              <button
+                onClick={handleAddTemplate}
+                className="focus-ring flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium text-white transition-colors"
+                style={{ backgroundColor: 'var(--accent)' }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = 'var(--accent-hover)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = 'var(--accent)';
+                }}
+              >
+                <Plus size={14} />
+                Add Template
+              </button>
+            </div>
+
+            {/* Group templates by category */}
+            {(['invite', 'thank_you', 'follow_up', 'custom'] as DmTemplateCategory[]).map(
+              (category) => {
+                const categoryTemplates = templates.filter((t) => t.category === category);
+                if (categoryTemplates.length === 0) return null;
+
+                const categoryLabel: Record<DmTemplateCategory, string> = {
+                  invite: 'Invite Templates',
+                  thank_you: 'Thank You Templates',
+                  follow_up: 'Follow-Up Templates',
+                  custom: 'Custom Templates',
+                };
+
+                const categoryColor: Record<DmTemplateCategory, string> = {
+                  invite: '#0E61FC',
+                  thank_you: '#22c55e',
+                  follow_up: '#f59e0b',
+                  custom: '#a855f7',
+                };
+
+                return (
+                  <div key={category} className="space-y-3">
+                    <h3
+                      className="text-xs font-semibold uppercase tracking-wider"
+                      style={{ color: 'var(--text-tertiary)' }}
+                    >
+                      {categoryLabel[category]}
+                    </h3>
+                    {categoryTemplates.map((template) => {
+                      const isEditing = editingTemplateId === template.id;
+
+                      if (isEditing) {
+                        return (
+                          <div
+                            key={template.id}
+                            className="rounded-xl p-4 space-y-3"
+                            style={{
+                              backgroundColor: 'var(--bg-elevated)',
+                              border: '1px solid var(--accent)',
+                            }}
+                          >
+                            <div className="flex items-center gap-3">
+                              <input
+                                type="text"
+                                value={editName}
+                                onChange={(e) => setEditName(e.target.value)}
+                                placeholder="Template name"
+                                className="focus-ring flex-1 rounded-lg px-3 py-2 text-sm outline-none"
+                                style={inputStyle}
+                              />
+                              <select
+                                value={editCategory}
+                                onChange={(e) => setEditCategory(e.target.value as DmTemplateCategory)}
+                                className="focus-ring rounded-lg px-3 py-2 text-sm outline-none"
+                                style={inputStyle}
+                              >
+                                <option value="invite">Invite</option>
+                                <option value="thank_you">Thank You</option>
+                                <option value="follow_up">Follow-Up</option>
+                                <option value="custom">Custom</option>
+                              </select>
+                            </div>
+                            <textarea
+                              value={editContent}
+                              onChange={(e) => setEditContent(e.target.value)}
+                              placeholder="Template content... Use variables like {guest_name}, {show_name}, {date}, {time}, {personal_note}"
+                              rows={4}
+                              className="focus-ring w-full rounded-lg px-3 py-2 text-sm outline-none resize-none"
+                              style={inputStyle}
+                            />
+                            <div className="flex items-center gap-2 justify-end">
+                              <button
+                                onClick={handleCancelEdit}
+                                className="focus-ring rounded-lg px-3 py-1.5 text-sm font-medium transition-colors"
+                                style={{
+                                  color: 'var(--text-secondary)',
+                                  backgroundColor: 'var(--bg-hover)',
+                                }}
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                onClick={handleSaveEdit}
+                                className="focus-ring rounded-lg px-3 py-1.5 text-sm font-medium text-white transition-colors"
+                                style={{ backgroundColor: 'var(--accent)' }}
+                              >
+                                Save
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      }
+
+                      return (
+                        <div
+                          key={template.id}
+                          className="flex items-start gap-4 rounded-xl px-4 py-3"
+                          style={{
+                            backgroundColor: 'var(--bg-elevated)',
+                            border: '1px solid var(--border)',
+                          }}
+                        >
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2 mb-1">
+                              <p
+                                className="text-sm font-medium"
+                                style={{ color: 'var(--text-primary)' }}
+                              >
+                                {template.name}
+                              </p>
+                              <span
+                                className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium"
+                                style={{
+                                  backgroundColor: `${categoryColor[template.category]}15`,
+                                  color: categoryColor[template.category],
+                                }}
+                              >
+                                {template.category.replace(/_/g, ' ')}
+                              </span>
+                            </div>
+                            <p
+                              className="text-xs line-clamp-2"
+                              style={{ color: 'var(--text-tertiary)' }}
+                            >
+                              {template.content}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <button
+                              onClick={() => handleStartEdit(template)}
+                              className="focus-ring flex h-8 w-8 items-center justify-center rounded-lg transition-colors"
+                              style={{ color: 'var(--text-secondary)' }}
+                              onMouseEnter={(e) => {
+                                e.currentTarget.style.backgroundColor = 'var(--bg-hover)';
+                              }}
+                              onMouseLeave={(e) => {
+                                e.currentTarget.style.backgroundColor = 'transparent';
+                              }}
+                              aria-label={`Edit ${template.name}`}
+                            >
+                              <Pencil size={14} />
+                            </button>
+                            <button
+                              onClick={() => handleDeleteTemplate(template.id)}
+                              className="focus-ring flex h-8 w-8 items-center justify-center rounded-lg transition-colors"
+                              style={{ color: 'var(--text-secondary)' }}
+                              onMouseEnter={(e) => {
+                                e.currentTarget.style.backgroundColor = 'var(--bg-hover)';
+                                e.currentTarget.style.color = '#ef4444';
+                              }}
+                              onMouseLeave={(e) => {
+                                e.currentTarget.style.backgroundColor = 'transparent';
+                                e.currentTarget.style.color = 'var(--text-secondary)';
+                              }}
+                              aria-label={`Delete ${template.name}`}
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              }
+            )}
+
+            {/* Variable reference */}
+            <div
+              className="rounded-xl p-4"
+              style={{
+                backgroundColor: 'var(--bg-elevated)',
+                border: '1px solid var(--border)',
+              }}
+            >
+              <p
+                className="text-xs font-semibold uppercase tracking-wider mb-2"
+                style={{ color: 'var(--text-tertiary)' }}
+              >
+                Available Variables
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {['{guest_name}', '{show_name}', '{date}', '{time}', '{personal_note}'].map(
+                  (variable) => (
+                    <code
+                      key={variable}
+                      className="rounded-md px-2 py-1 text-xs font-mono"
+                      style={{
+                        backgroundColor: 'var(--bg-hover)',
+                        color: 'var(--accent)',
+                      }}
+                    >
+                      {variable}
+                    </code>
+                  )
+                )}
+              </div>
+              <p
+                className="text-xs mt-2"
+                style={{ color: 'var(--text-tertiary)' }}
+              >
+                These variables will be replaced with actual values when sending DMs.
+              </p>
             </div>
           </div>
         )}

@@ -26,6 +26,13 @@ interface NotificationCenterProps {
 
 const INITIAL_NOTIFICATIONS: Notification[] = [
   {
+    id: '0',
+    title: 'Post-show thank yous needed',
+    message: 'Wolf Financial Daily Space completed with 3 guests. Send thank you messages.',
+    time: 'Just now',
+    read: false,
+  },
+  {
     id: '1',
     title: 'New guest added',
     message: 'Alex Thompson was added to your guest database via QR code intake.',

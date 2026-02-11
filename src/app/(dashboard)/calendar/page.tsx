@@ -20,7 +20,7 @@ import { WeekView } from '@/components/calendar/week-view';
 import { ContentBlockDialog } from '@/components/calendar/content-block-dialog';
 import type { ContentBlockCardData } from '@/components/calendar/content-block-card';
 import { ContentBlockCard } from '@/components/calendar/content-block-card';
-import type { ContentBlockStatus, ShowFormat } from '@/types';
+import type { ContentBlockStatus, ShowFormat, ContentBlockGuest } from '@/types';
 
 // ─── Show Definitions ────────────────────────────────────────────────────────
 
@@ -110,22 +110,22 @@ const SHOWS: ShowDef[] = [
 
 // ─── Guest Pool ──────────────────────────────────────────────────────────────
 
-const GUEST_POOL = [
-  'Dan Niles',
-  'Raoul Pal',
-  'Scott Melker',
-  'Crypto Kaleo',
-  'Peter Schiff',
-  'Jim Cramer',
-  'Credible Crypto',
-  'Pentoshi',
-  'Hsaka',
-  'Altcoin Sherpa',
-  'Cobie',
-  'ZachXBT',
-  'DegenSpartan',
-  'GCR',
-  'Ansem',
+const GUEST_POOL: { name: string; xHandle: string | null }[] = [
+  { name: 'Dan Niles', xHandle: 'danniles' },
+  { name: 'Raoul Pal', xHandle: 'RaoulGMI' },
+  { name: 'Scott Melker', xHandle: 'scottmelker' },
+  { name: 'Crypto Kaleo', xHandle: 'CryptoKaleo' },
+  { name: 'Peter Schiff', xHandle: 'PeterSchiff' },
+  { name: 'Jim Cramer', xHandle: 'jimcramer' },
+  { name: 'Credible Crypto', xHandle: 'CredibleCrypto' },
+  { name: 'Pentoshi', xHandle: 'Pentosh1' },
+  { name: 'Hsaka', xHandle: 'HsakaTrades' },
+  { name: 'Altcoin Sherpa', xHandle: 'AltcoinSherpa' },
+  { name: 'Cobie', xHandle: 'coaborode' },
+  { name: 'ZachXBT', xHandle: 'zachxbt' },
+  { name: 'DegenSpartan', xHandle: 'DegenSpartan' },
+  { name: 'GCR', xHandle: null },
+  { name: 'Ansem', xHandle: 'blaborode' },
 ];
 
 // ─── Generate Demo Content Blocks ────────────────────────────────────────────
@@ -139,10 +139,15 @@ function generateDemoBlocks(): ContentBlockCardData[] {
   const blocks: ContentBlockCardData[] = [];
   let idCounter = 1;
 
-  function pickGuests(count: number, offset: number): string[] {
-    const guests: string[] = [];
+  function pickGuests(count: number, offset: number): ContentBlockGuest[] {
+    const guests: ContentBlockGuest[] = [];
     for (let i = 0; i < count; i++) {
-      guests.push(GUEST_POOL[(offset + i) % GUEST_POOL.length]);
+      const poolGuest = GUEST_POOL[(offset + i) % GUEST_POOL.length];
+      guests.push({
+        id: `guest-${offset}-${i}`,
+        name: poolGuest.name,
+        xHandle: poolGuest.xHandle,
+      });
     }
     return guests;
   }

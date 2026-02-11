@@ -6,6 +6,7 @@ import {
   Clock,
   Users,
   ChevronRight,
+  ChevronDown,
   Send,
   Radio,
   Video,
@@ -17,7 +18,7 @@ import {
   type ScoredGuest,
 } from '@/components/invites/suggested-guests';
 import { DmComposer } from '@/components/invites/dm-composer';
-import type { ContentBlockStatus, ShowFormat } from '@/types';
+import type { ActiveInvite, ContentBlockStatus, ShowFormat } from '@/types';
 
 // ─── Demo Data Helpers ────────────────────────────────────────────────────────
 
@@ -42,6 +43,91 @@ function formatTimeShort(hour: number, minute: number): string {
   return `${h}:${m} ${ampm}`;
 }
 
+const NOW = new Date();
+
+// ─── Active Invites Demo Data (Cross-Team Visibility) ────────────────────────
+
+const DEMO_ACTIVE_INVITES: ActiveInvite[] = [
+  {
+    inviteId: 'inv-1',
+    guestId: 'g-1',
+    guestName: 'Anthony Pompliano',
+    guestHandle: '@APompliano',
+    sentBy: 'Evan',
+    sentFromAccount: '@WolfFinancial',
+    sentAt: addDays(NOW, -1),
+    showName: 'Wolf Financial Daily Space',
+    showDate: addDays(NOW, 1),
+    status: 'sent',
+    channel: 'x_dm',
+  },
+  {
+    inviteId: 'inv-2',
+    guestId: 'g-2',
+    guestName: 'Layah Heilpern',
+    guestHandle: '@LayahHeilpern',
+    sentBy: 'Chelsea',
+    sentFromAccount: '@USStockMarketN',
+    sentAt: addDays(NOW, -2),
+    showName: 'Wolf Bitcoin Weekly',
+    showDate: addDays(NOW, 2),
+    status: 'delivered',
+    channel: 'x_dm',
+  },
+  {
+    inviteId: 'inv-3',
+    guestId: 'g-3',
+    guestName: 'Gareth Soloway',
+    guestHandle: '@GarethSoloway',
+    sentBy: 'Troy',
+    sentFromAccount: '@WolfFinancial',
+    sentAt: addDays(NOW, -3),
+    showName: 'Wolf Trading Live',
+    showDate: addDays(NOW, 3),
+    status: 'no_response',
+    channel: 'email',
+  },
+  {
+    inviteId: 'inv-4',
+    guestId: 'g-5',
+    guestName: 'Ben Armstrong',
+    guestHandle: '@BenArmstrongDeFi',
+    sentBy: 'Eva',
+    sentFromAccount: '@WolfFinancial',
+    sentAt: addDays(NOW, -1),
+    showName: 'Wolf After Hours',
+    showDate: addDays(NOW, 5),
+    status: 'sent',
+    channel: 'x_dm',
+  },
+  {
+    inviteId: 'inv-5',
+    guestId: 'g-4',
+    guestName: 'Wendy O',
+    guestHandle: '@CryptoWendyO',
+    sentBy: 'Evan',
+    sentFromAccount: '@USStockMarketN',
+    sentAt: addDays(NOW, -2),
+    showName: 'Wolf Financial Daily Space',
+    showDate: addDays(NOW, 1),
+    status: 'delivered',
+    channel: 'dm',
+  },
+  {
+    inviteId: 'inv-6',
+    guestId: 'g-6',
+    guestName: 'Lark Davis',
+    guestHandle: '@TheCryptoLark',
+    sentBy: 'Chelsea',
+    sentFromAccount: '@WolfFinancial',
+    sentAt: addDays(NOW, 0),
+    showName: 'Wolf Interviews',
+    showDate: addDays(NOW, 4),
+    status: 'no_response',
+    channel: 'x_dm',
+  },
+];
+
 // ─── Content Block Demo Data ──────────────────────────────────────────────────
 
 interface DemoContentBlock {
@@ -57,8 +143,6 @@ interface DemoContentBlock {
   guestSlotsFilled: number;
   status: ContentBlockStatus;
 }
-
-const NOW = new Date();
 
 const DEMO_CONTENT_BLOCKS: DemoContentBlock[] = [
   {
@@ -422,6 +506,7 @@ export default function InvitesPage() {
   );
   const [composerOpen, setComposerOpen] = useState(false);
   const [composerGuest, setComposerGuest] = useState<ScoredGuest | null>(null);
+  const [teamInvitesOpen, setTeamInvitesOpen] = useState(false);
 
   // ── Filtered Content Blocks ───────────────────────────────────────────────
 
@@ -447,15 +532,64 @@ export default function InvitesPage() {
     ? DEMO_CONTENT_BLOCKS.find((b) => b.id === selectedBlockId)
     : null;
 
-  // ── Guest Suggestions for Selected Block ──────────────────────────────────
+  // ── Guest Suggestions for Selected Block (enriched with active invites + flags) ──
 
   const suggestedGuests = useMemo(() => {
     if (!selectedBlockId) return [];
     const guestIds = GUEST_SUGGESTIONS_MAP[selectedBlockId] || [];
     const blockSkipped = skippedGuests[selectedBlockId] || [];
+
+    const currentBlock = DEMO_CONTENT_BLOCKS.find((b) => b.id === selectedBlockId);
+    const currentBlockDate = currentBlock
+      ? currentBlock.date.toDateString()
+      : null;
+
     return ALL_SUGGESTED_GUESTS.filter(
       (g) => guestIds.includes(g.id) && !blockSkipped.includes(g.id)
-    ).sort((a, b) => b.score - a.score);
+    )
+      .map((g) => {
+        // Check if this guest already has an active invite from someone
+        const invite = DEMO_ACTIVE_INVITES.find((ai) => ai.guestId === g.id);
+        const activeInvite = invite
+          ? {
+              sentBy: invite.sentBy,
+              sentAt: formatDateShort(invite.sentAt),
+              showName: invite.showName,
+              status: invite.status,
+              account: invite.sentFromAccount,
+            }
+          : null;
+
+        // Check for schedule clash — guest is confirmed for another show on the same day
+        const hasClash =
+          currentBlockDate &&
+          DEMO_ACTIVE_INVITES.some(
+            (ai) =>
+              ai.guestId === g.id &&
+              (ai.status === 'accepted' || ai.status === 'confirmed') &&
+              ai.showDate.toDateString() === currentBlockDate
+          );
+
+        // Demo flags — Matt Wallace is blacklisted, Crypto Banter is red-flagged
+        let flag: string | undefined;
+        let flagReason: string | undefined;
+        if (g.id === 'g-11') {
+          flag = 'blacklisted';
+          flagReason = 'Repeated no-shows and unprofessional behavior';
+        } else if (g.id === 'g-10') {
+          flag = 'red_flag';
+          flagReason = 'Controversial takes — vet before inviting';
+        }
+
+        return {
+          ...g,
+          activeInvite,
+          flag,
+          flagReason,
+          scheduleClash: hasClash || false,
+        };
+      })
+      .sort((a, b) => b.score - a.score);
   }, [selectedBlockId, skippedGuests]);
 
   // ── Handlers ──────────────────────────────────────────────────────────────
@@ -513,6 +647,74 @@ export default function InvitesPage() {
             </span>
           </div>
         </div>
+      </div>
+
+      {/* ── Team Invites Collapsible Panel ─────────────────────────────── */}
+      <div className="shrink-0 border-b border-[var(--border-subtle)]">
+        <button
+          onClick={() => setTeamInvitesOpen((o) => !o)}
+          className="flex w-full items-center gap-2 px-6 py-3 text-left transition-colors hover:bg-[var(--bg-secondary)]"
+        >
+          <Users className="h-4 w-4 text-[var(--text-tertiary)]" />
+          <span className="text-sm font-semibold text-[var(--text-primary)]">
+            Team Invites
+          </span>
+          <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#0E61FC]/10 px-1.5 text-[11px] font-semibold text-[#0E61FC]">
+            {DEMO_ACTIVE_INVITES.length}
+          </span>
+          <ChevronDown
+            className={`ml-auto h-4 w-4 text-[var(--text-tertiary)] transition-transform ${
+              teamInvitesOpen ? 'rotate-180' : ''
+            }`}
+          />
+        </button>
+
+        {teamInvitesOpen && (
+          <div className="overflow-x-auto px-6 pb-4">
+            <table className="w-full min-w-[700px] text-left text-sm">
+              <thead>
+                <tr className="border-b border-[var(--border-subtle)]">
+                  <th className="pb-2 pr-4 text-xs font-medium text-[var(--text-tertiary)]">Guest</th>
+                  <th className="pb-2 pr-4 text-xs font-medium text-[var(--text-tertiary)]">Invited By</th>
+                  <th className="pb-2 pr-4 text-xs font-medium text-[var(--text-tertiary)]">Show</th>
+                  <th className="pb-2 pr-4 text-xs font-medium text-[var(--text-tertiary)]">Date</th>
+                  <th className="pb-2 pr-4 text-xs font-medium text-[var(--text-tertiary)]">From Account</th>
+                  <th className="pb-2 pr-4 text-xs font-medium text-[var(--text-tertiary)]">Status</th>
+                  <th className="pb-2 text-xs font-medium text-[var(--text-tertiary)]">Channel</th>
+                </tr>
+              </thead>
+              <tbody>
+                {DEMO_ACTIVE_INVITES.map((invite) => (
+                  <tr
+                    key={invite.inviteId}
+                    className="border-b border-[var(--border-subtle)] last:border-b-0"
+                  >
+                    <td className="py-2.5 pr-4">
+                      <div>
+                        <p className="text-sm font-medium text-[var(--text-primary)]">{invite.guestName}</p>
+                        <p className="text-xs text-[var(--text-tertiary)]">{invite.guestHandle}</p>
+                      </div>
+                    </td>
+                    <td className="py-2.5 pr-4 text-sm text-[var(--text-secondary)]">{invite.sentBy}</td>
+                    <td className="py-2.5 pr-4 text-sm text-[var(--text-secondary)]">{invite.showName}</td>
+                    <td className="py-2.5 pr-4 text-sm text-[var(--text-secondary)]">{formatDateShort(invite.showDate)}</td>
+                    <td className="py-2.5 pr-4">
+                      <span className="rounded-full bg-[var(--bg-hover)] px-2 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
+                        {invite.sentFromAccount}
+                      </span>
+                    </td>
+                    <td className="py-2.5 pr-4">
+                      <StatusBadge status={invite.status} />
+                    </td>
+                    <td className="py-2.5 text-xs capitalize text-[var(--text-secondary)]">
+                      {invite.channel.replace('_', ' ')}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       {/* Split View */}

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Filter, X, Sparkles, ChevronDown } from 'lucide-react';
+import { Filter, X, Sparkles, ChevronDown, RotateCcw } from 'lucide-react';
 
 export interface GuestFilters {
   categoryTags: string[];
@@ -11,6 +11,10 @@ export interface GuestFilters {
   lastAppearance: string;
   source: string;
   reinviteSuggestions: boolean;
+  flag: string;
+  region: string;
+  partnershipPotential: string;
+  rotationCandidates: boolean;
 }
 
 export const DEFAULT_FILTERS: GuestFilters = {
@@ -21,6 +25,10 @@ export const DEFAULT_FILTERS: GuestFilters = {
   lastAppearance: 'anytime',
   source: 'all',
   reinviteSuggestions: false,
+  flag: 'all',
+  region: 'all',
+  partnershipPotential: 'all',
+  rotationCandidates: false,
 };
 
 interface GuestFiltersBarProps {
@@ -76,6 +84,37 @@ const SOURCE_OPTIONS = [
   { value: 'qr_code', label: 'QR Code' },
 ];
 
+const FLAG_OPTIONS = [
+  { value: 'all', label: 'All' },
+  { value: 'none', label: 'No Flags' },
+  { value: 'caution', label: 'Caution' },
+  { value: 'red_flag', label: 'Red Flag' },
+  { value: 'blacklisted', label: 'Blacklisted' },
+  { value: 'flagged', label: 'Any Flag' },
+];
+
+const REGION_OPTIONS = [
+  { value: 'all', label: 'All' },
+  { value: 'US - East Coast', label: 'US - East Coast' },
+  { value: 'US - West Coast', label: 'US - West Coast' },
+  { value: 'US - Central', label: 'US - Central' },
+  { value: 'Europe - UK', label: 'Europe - UK' },
+  { value: 'Europe - Western', label: 'Europe - Western' },
+  { value: 'Europe - Eastern', label: 'Europe - Eastern' },
+  { value: 'Asia', label: 'Asia' },
+  { value: 'Africa', label: 'Africa' },
+  { value: 'Australia', label: 'Australia' },
+];
+
+const PARTNERSHIP_OPTIONS = [
+  { value: 'all', label: 'All' },
+  { value: 'affiliate', label: 'Affiliate' },
+  { value: 'client', label: 'Client' },
+  { value: 'street_team', label: 'Street Team' },
+  { value: 'sponsor', label: 'Sponsor' },
+  { value: 'collaborator', label: 'Collaborator' },
+];
+
 function hasActiveFilters(filters: GuestFilters): boolean {
   return (
     filters.categoryTags.length > 0 ||
@@ -84,8 +123,28 @@ function hasActiveFilters(filters: GuestFilters): boolean {
     filters.qualityScoreMin !== null ||
     filters.lastAppearance !== 'anytime' ||
     filters.source !== 'all' ||
-    filters.reinviteSuggestions
+    filters.reinviteSuggestions ||
+    filters.flag !== 'all' ||
+    filters.region !== 'all' ||
+    filters.partnershipPotential !== 'all' ||
+    filters.rotationCandidates
   );
+}
+
+function activeFilterCount(filters: GuestFilters): number {
+  return [
+    filters.categoryTags.length > 0,
+    filters.contentTypeFit.length > 0,
+    filters.lifecycleStage !== 'all',
+    filters.qualityScoreMin !== null,
+    filters.lastAppearance !== 'anytime',
+    filters.source !== 'all',
+    filters.reinviteSuggestions,
+    filters.flag !== 'all',
+    filters.region !== 'all',
+    filters.partnershipPotential !== 'all',
+    filters.rotationCandidates,
+  ].filter(Boolean).length;
 }
 
 export function GuestFiltersBar({ filters, onChange, onReset }: GuestFiltersBarProps) {
@@ -110,10 +169,14 @@ export function GuestFiltersBar({ filters, onChange, onReset }: GuestFiltersBarP
     onChange({ ...filters, reinviteSuggestions: !filters.reinviteSuggestions });
   };
 
+  const toggleRotation = () => {
+    onChange({ ...filters, rotationCandidates: !filters.rotationCandidates });
+  };
+
   return (
     <div className="space-y-3">
       {/* Toggle row */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 flex-wrap">
         <button
           onClick={() => setOpen(!open)}
           className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
@@ -126,17 +189,7 @@ export function GuestFiltersBar({ filters, onChange, onReset }: GuestFiltersBarP
           Filters
           {active && (
             <span className="ml-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#0E61FC] text-[10px] font-bold text-white">
-              {
-                [
-                  filters.categoryTags.length > 0,
-                  filters.contentTypeFit.length > 0,
-                  filters.lifecycleStage !== 'all',
-                  filters.qualityScoreMin !== null,
-                  filters.lastAppearance !== 'anytime',
-                  filters.source !== 'all',
-                  filters.reinviteSuggestions,
-                ].filter(Boolean).length
-              }
+              {activeFilterCount(filters)}
             </span>
           )}
           <ChevronDown
@@ -154,6 +207,18 @@ export function GuestFiltersBar({ filters, onChange, onReset }: GuestFiltersBarP
         >
           <Sparkles className="h-3.5 w-3.5" />
           Reinvite Suggestions
+        </button>
+
+        <button
+          onClick={toggleRotation}
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
+            filters.rotationCandidates
+              ? 'border-[#8b5cf6]/50 bg-[#8b5cf6]/10 text-[#a78bfa]'
+              : 'border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+          }`}
+        >
+          <RotateCcw className="h-3.5 w-3.5" />
+          Rotation Candidates
         </button>
 
         {active && (
@@ -215,7 +280,7 @@ export function GuestFiltersBar({ filters, onChange, onReset }: GuestFiltersBarP
             </div>
           </div>
 
-          {/* Row of selects */}
+          {/* Row of selects — row 1 */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {/* Lifecycle Stage */}
             <div>
@@ -293,6 +358,69 @@ export function GuestFiltersBar({ filters, onChange, onReset }: GuestFiltersBarP
                 className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-hover)] px-3 py-1.5 text-sm text-[var(--text-primary)] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
               >
                 {SOURCE_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Row of selects — row 2 (new filters) */}
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+            {/* Flag */}
+            <div>
+              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+                Flag
+              </label>
+              <select
+                value={filters.flag}
+                onChange={(e) =>
+                  onChange({ ...filters, flag: e.target.value })
+                }
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-hover)] px-3 py-1.5 text-sm text-[var(--text-primary)] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
+              >
+                {FLAG_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Region */}
+            <div>
+              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+                Region
+              </label>
+              <select
+                value={filters.region}
+                onChange={(e) =>
+                  onChange({ ...filters, region: e.target.value })
+                }
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-hover)] px-3 py-1.5 text-sm text-[var(--text-primary)] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
+              >
+                {REGION_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Partnership Potential */}
+            <div>
+              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+                Partnership Potential
+              </label>
+              <select
+                value={filters.partnershipPotential}
+                onChange={(e) =>
+                  onChange({ ...filters, partnershipPotential: e.target.value })
+                }
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-hover)] px-3 py-1.5 text-sm text-[var(--text-primary)] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
+              >
+                {PARTNERSHIP_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
                     {opt.label}
                   </option>
