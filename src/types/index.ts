@@ -2,6 +2,18 @@
    Wolf CRM — Shared Types
    ────────────────────────────────────────────── */
 
+// User (CRM team member)
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  avatarUrl: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+  lastLoginAt: Date | null;
+}
+
+
 export type ShowFormat = 'spaces' | 'livestream' | 'recording';
 
 export type ContentBlockStatus =
@@ -244,4 +256,16 @@ export interface Guest {
   spottedBy: string | null;
   spottedAt: Date | null;
   spottedWhere: string | null;
+}
+
+// NextAuth type augmentation
+declare module 'next-auth' {
+  interface Session {
+    user: {
+      id: string;
+      name: string;
+      email: string;
+      image?: string | null;
+    };
+  }
 }

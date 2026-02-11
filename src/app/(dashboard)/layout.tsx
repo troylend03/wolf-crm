@@ -23,6 +23,7 @@ import { useTheme } from '@/lib/theme';
 import { OnboardingProvider } from '@/components/onboarding/onboarding-provider';
 import { WelcomeTour } from '@/components/onboarding/welcome-tour';
 import { HelpPanel } from '@/components/onboarding/help-panel';
+import { SessionProvider, signOut, useSession } from 'next-auth/react';
 
 /* ──────────────────────────────────────────────
    Demo data for command palette
@@ -238,6 +239,13 @@ function Topbar({
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
   const profileButtonRef = useRef<HTMLButtonElement>(null);
+
+  /* Session data */
+  const { data: session } = useSession();
+  const userName = session?.user?.name || 'User';
+  const userEmail = session?.user?.email || '';
+  const userInitials = userName.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+
 
   /* Notification data with unread tracking */
   const [notifications, setNotifications] = useState([
@@ -463,13 +471,13 @@ function Topbar({
           ref={profileButtonRef}
           className="flex h-9 w-9 items-center justify-center rounded-full text-xs font-semibold text-white cursor-pointer"
           style={{ backgroundColor: 'var(--accent)' }}
-          title="Wolf Admin"
+          title={userName}
           onClick={() => {
             setProfileOpen(prev => !prev);
             setNotificationsOpen(false);
           }}
         >
-          WA
+          {userInitials}
         </button>
 
         {/* Profile dropdown */}
@@ -484,8 +492,8 @@ function Topbar({
           >
             {/* User info header */}
             <div className="px-4 py-3" style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-              <p className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>Wolf Admin</p>
-              <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>admin@wolffinancial.com</p>
+              <p className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>{userName}</p>
+              <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>{userEmail}</p>
             </div>
 
             {/* Menu items */}
@@ -516,6 +524,7 @@ function Topbar({
                 style={{ color: 'var(--danger)' }}
                 onMouseEnter={e => e.currentTarget.style.backgroundColor = 'var(--bg-hover)'}
                 onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
+                onClick={() => signOut({ callbackUrl: '/login' })}
               >
                 Sign out
               </button>
@@ -889,8 +898,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const closeCmdPalette = useCallback(() => setCmdOpen(false), []);
 
   return (
-    <OnboardingProvider>
-      <div className="flex h-dvh" style={{ backgroundColor: 'var(--bg)' }}>
+    <SessionProvider>
+      <OnboardingProvider>
+        <div className="flex h-dvh" style={{ backgroundColor: 'var(--bg)' }}>
         {/* Sidebar */}
         <Sidebar
           collapsed={sidebarCollapsed}
@@ -925,7 +935,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         {/* Onboarding */}
         <WelcomeTour />
         <HelpPanel />
-      </div>
-    </OnboardingProvider>
+        </div>
+      </OnboardingProvider>
+    </SessionProvider>
   );
 }
