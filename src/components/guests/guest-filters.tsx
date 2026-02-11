@@ -15,6 +15,7 @@ export interface GuestFilters {
   region: string;
   partnershipPotential: string;
   rotationCandidates: boolean;
+  platformAvailability: 'all' | 'has_x' | 'has_instagram' | 'has_linkedin' | 'has_email';
 }
 
 export const DEFAULT_FILTERS: GuestFilters = {
@@ -29,6 +30,7 @@ export const DEFAULT_FILTERS: GuestFilters = {
   region: 'all',
   partnershipPotential: 'all',
   rotationCandidates: false,
+  platformAvailability: 'all',
 };
 
 interface GuestFiltersBarProps {
@@ -115,6 +117,14 @@ const PARTNERSHIP_OPTIONS = [
   { value: 'collaborator', label: 'Collaborator' },
 ];
 
+const PLATFORM_OPTIONS = [
+  { value: 'all', label: 'All Platforms' },
+  { value: 'has_x', label: 'Has X' },
+  { value: 'has_instagram', label: 'Has Instagram' },
+  { value: 'has_linkedin', label: 'Has LinkedIn' },
+  { value: 'has_email', label: 'Has Email' },
+];
+
 function hasActiveFilters(filters: GuestFilters): boolean {
   return (
     filters.categoryTags.length > 0 ||
@@ -127,7 +137,8 @@ function hasActiveFilters(filters: GuestFilters): boolean {
     filters.flag !== 'all' ||
     filters.region !== 'all' ||
     filters.partnershipPotential !== 'all' ||
-    filters.rotationCandidates
+    filters.rotationCandidates ||
+    filters.platformAvailability !== 'all'
   );
 }
 
@@ -144,6 +155,7 @@ function activeFilterCount(filters: GuestFilters): number {
     filters.region !== 'all',
     filters.partnershipPotential !== 'all',
     filters.rotationCandidates,
+    filters.platformAvailability !== 'all',
   ].filter(Boolean).length;
 }
 
@@ -367,7 +379,7 @@ export function GuestFiltersBar({ filters, onChange, onReset }: GuestFiltersBarP
           </div>
 
           {/* Row of selects — row 2 (new filters) */}
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {/* Flag */}
             <div>
               <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
@@ -421,6 +433,26 @@ export function GuestFiltersBar({ filters, onChange, onReset }: GuestFiltersBarP
                 className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-hover)] px-3 py-1.5 text-sm text-[var(--text-primary)] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
               >
                 {PARTNERSHIP_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Platform Availability */}
+            <div>
+              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+                Platform
+              </label>
+              <select
+                value={filters.platformAvailability}
+                onChange={(e) =>
+                  onChange({ ...filters, platformAvailability: e.target.value as GuestFilters['platformAvailability'] })
+                }
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-hover)] px-3 py-1.5 text-sm text-[var(--text-primary)] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
+              >
+                {PLATFORM_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
                     {opt.label}
                   </option>

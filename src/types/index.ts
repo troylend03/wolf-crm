@@ -44,7 +44,7 @@ export type GuestSource =
   | 'drippy'
   | 'qr_code';
 
-export type InviteChannel = 'dm' | 'x_dm' | 'email' | 'phone' | 'text' | 'in_person' | 'self_scheduled';
+export type InviteChannel = 'dm' | 'x_dm' | 'email' | 'phone' | 'text' | 'in_person' | 'self_scheduled' | 'instagram' | 'linkedin';
 
 export type QuickRating = 'fire' | 'solid' | 'meh' | 'no_rebook';
 
@@ -129,6 +129,35 @@ export interface ActiveInvite {
   channel: InviteChannel;
 }
 
+// Conversation entry for DM/email history per guest
+export interface ConversationEntry {
+  id: string;
+  date: Date;
+  fromAccount: string;
+  channel: InviteChannel;
+  direction: 'outbound' | 'inbound';
+  messagePreview: string;
+  sentBy: string;
+}
+
+// Follow-up queue items
+export type FollowUpReason =
+  | 'stale_contact'
+  | 'no_response'
+  | 'retention_reachout'
+  | 'overdue_invite';
+
+export interface FollowUpItem {
+  guestId: string;
+  guestName: string;
+  xHandle: string | null;
+  lastContactDate: Date | null;
+  daysSinceContact: number;
+  reason: FollowUpReason;
+  reasonLabel: string;
+  lifecycleStage: GuestLifecycleStage;
+}
+
 // Calendar guest reference (for content blocks)
 export interface ContentBlockGuest {
   id: string;
@@ -201,4 +230,18 @@ export interface Guest {
   // ─── Rotation ───
   daysSinceLastAppearance: number | null;
   isRotationCandidate: boolean;
+
+  // ─── Multi-Platform ───
+  instagramHandle: string | null;
+  linkedinUrl: string | null;
+
+  // ─── Conversation / Communication ───
+  communicationStyle: string | null;
+  conversationHistory: ConversationEntry[];
+
+  // ─── Watchlist ───
+  watchlistNote: string | null;
+  spottedBy: string | null;
+  spottedAt: Date | null;
+  spottedWhere: string | null;
 }

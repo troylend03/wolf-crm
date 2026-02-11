@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { X, Radio, Video, Mic, UserPlus, CheckCircle, Clock, Users, ExternalLink, MessageSquare } from 'lucide-react';
+import { X, Radio, Video, Mic, UserPlus, CheckCircle, Clock, Users, ExternalLink, MessageSquare, Scissors } from 'lucide-react';
 import { format } from 'date-fns';
 import { Avatar } from '@/components/shared/avatar';
 import { StatusBadge } from '@/components/shared/status-badge';
@@ -278,6 +278,17 @@ export function ContentBlockDialog({ block, open, onClose }: ContentBlockDialogP
                 <CheckCircle className="w-4 h-4" />
                 Mark Completed
               </button>
+            )}
+            {(status === 'completed' || status === 'clipping' || status === 'published') && (
+              <a
+                href="https://forms.wolf.financial/clipping-request"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-2 rounded-lg bg-[#a855f7]/10 border border-[#a855f7]/20 px-4 py-2.5 text-sm font-medium text-[#a855f7] transition-colors hover:bg-[#a855f7]/20"
+              >
+                <Scissors className="w-4 h-4" />
+                Request Clip
+              </a>
             )}
           </div>
         </div>

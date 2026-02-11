@@ -2,13 +2,13 @@
 
 import { useState, useMemo, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Plus, Search, Users, X, ChevronLeft, ChevronRight, ShieldOff, AlertTriangle, AlertCircle, Globe } from 'lucide-react';
+import { Plus, Search, Users, X, ChevronLeft, ChevronRight, ShieldOff, AlertTriangle, AlertCircle, Globe, MapPin, Eye, XCircle } from 'lucide-react';
 import { Avatar } from '@/components/shared/avatar';
 import { StatusBadge } from '@/components/shared/status-badge';
 import { TagInput } from '@/components/shared/tag-input';
 import { EmptyState } from '@/components/shared/empty-state';
 import { GuestFiltersBar, DEFAULT_FILTERS, type GuestFilters } from '@/components/guests/guest-filters';
-import { formatNumber, formatRelative } from '@/lib/utils';
+import { formatNumber, formatRelative, formatDate } from '@/lib/utils';
 import type { Guest, GuestSource, LifecycleStage, PartnershipPotential } from '@/types';
 
 // ─── Demo Data ────────────────────────────────────────────────────────────────
@@ -36,6 +36,9 @@ const DEMO_GUESTS: Guest[] = [
     followerCountAtFirstContact: 340000,
     appearancesLast30Days: 2, appearancesLast60Days: 4, appearancesLast90Days: 5,
     daysSinceLastAppearance: 13, isRotationCandidate: false,
+    instagramHandle: 'danniles_official', linkedinUrl: 'https://linkedin.com/in/danniles',
+    communicationStyle: null, conversationHistory: [],
+    watchlistNote: null, spottedBy: null, spottedAt: null, spottedWhere: null,
   },
   {
     id: '2', name: 'Scott Melker', xHandle: 'scottmelker', email: 'scott@thewolfofallstreets.io', phone: null,
@@ -59,6 +62,9 @@ const DEMO_GUESTS: Guest[] = [
     followerCountAtFirstContact: 870000,
     appearancesLast30Days: 3, appearancesLast60Days: 5, appearancesLast90Days: 7,
     daysSinceLastAppearance: 7, isRotationCandidate: false,
+    instagramHandle: 'scottmelker', linkedinUrl: 'https://linkedin.com/in/scottmelker',
+    communicationStyle: null, conversationHistory: [],
+    watchlistNote: null, spottedBy: null, spottedAt: null, spottedWhere: null,
   },
   {
     id: '3', name: 'Crypto Kaleo', xHandle: 'CryptoKaleo', email: null, phone: null,
@@ -82,6 +88,9 @@ const DEMO_GUESTS: Guest[] = [
     followerCountAtFirstContact: 580000,
     appearancesLast30Days: 1, appearancesLast60Days: 2, appearancesLast90Days: 3,
     daysSinceLastAppearance: 26, isRotationCandidate: false,
+    instagramHandle: null, linkedinUrl: null,
+    communicationStyle: null, conversationHistory: [],
+    watchlistNote: null, spottedBy: null, spottedAt: null, spottedWhere: null,
   },
   {
     id: '4', name: 'Hsaka', xHandle: 'HsakaTrades', email: null, phone: null,
@@ -104,6 +113,9 @@ const DEMO_GUESTS: Guest[] = [
     followerCountAtFirstContact: 380000,
     appearancesLast30Days: 1, appearancesLast60Days: 2, appearancesLast90Days: 3,
     daysSinceLastAppearance: 31, isRotationCandidate: false,
+    instagramHandle: null, linkedinUrl: null,
+    communicationStyle: null, conversationHistory: [],
+    watchlistNote: null, spottedBy: null, spottedAt: null, spottedWhere: null,
   },
   {
     id: '5', name: 'GCR', xHandle: 'GCRClassic', email: null, phone: null,
@@ -126,6 +138,9 @@ const DEMO_GUESTS: Guest[] = [
     followerCountAtFirstContact: 295000,
     appearancesLast30Days: 0, appearancesLast60Days: 0, appearancesLast90Days: 1,
     daysSinceLastAppearance: 82, isRotationCandidate: false,
+    instagramHandle: null, linkedinUrl: null,
+    communicationStyle: null, conversationHistory: [],
+    watchlistNote: 'Legendary trader, very selective. Worth persistent outreach.', spottedBy: 'Troy', spottedAt: new Date('2024-09-01'), spottedWhere: 'Late night crypto spaces',
   },
   {
     id: '6', name: 'Raoul Pal', xHandle: 'RaoulGMI', email: 'raoul@realvision.com', phone: null,
@@ -149,6 +164,9 @@ const DEMO_GUESTS: Guest[] = [
     followerCountAtFirstContact: 920000,
     appearancesLast30Days: 1, appearancesLast60Days: 3, appearancesLast90Days: 4,
     daysSinceLastAppearance: 16, isRotationCandidate: false,
+    instagramHandle: 'raoulpal', linkedinUrl: 'https://linkedin.com/in/raoulpal',
+    communicationStyle: null, conversationHistory: [],
+    watchlistNote: null, spottedBy: null, spottedAt: null, spottedWhere: null,
   },
   {
     id: '7', name: 'Lyn Alden', xHandle: 'LynAldenContact', email: null, phone: null,
@@ -172,6 +190,9 @@ const DEMO_GUESTS: Guest[] = [
     followerCountAtFirstContact: 490000,
     appearancesLast30Days: 1, appearancesLast60Days: 2, appearancesLast90Days: 3,
     daysSinceLastAppearance: 33, isRotationCandidate: false,
+    instagramHandle: null, linkedinUrl: null,
+    communicationStyle: null, conversationHistory: [],
+    watchlistNote: null, spottedBy: null, spottedAt: null, spottedWhere: null,
   },
   {
     id: '8', name: 'Peter Schiff', xHandle: 'PeterSchiff', email: 'peter@schiffgold.com', phone: null,
@@ -195,6 +216,9 @@ const DEMO_GUESTS: Guest[] = [
     followerCountAtFirstContact: 890000,
     appearancesLast30Days: 0, appearancesLast60Days: 0, appearancesLast90Days: 0,
     daysSinceLastAppearance: 118, isRotationCandidate: false,
+    instagramHandle: null, linkedinUrl: null,
+    communicationStyle: null, conversationHistory: [],
+    watchlistNote: null, spottedBy: null, spottedAt: null, spottedWhere: null,
   },
   {
     id: '9', name: 'Jim Bianco', xHandle: 'biaboratory', email: null, phone: null,
@@ -217,6 +241,9 @@ const DEMO_GUESTS: Guest[] = [
     followerCountAtFirstContact: 260000,
     appearancesLast30Days: 0, appearancesLast60Days: 1, appearancesLast90Days: 2,
     daysSinceLastAppearance: 52, isRotationCandidate: false,
+    instagramHandle: null, linkedinUrl: null,
+    communicationStyle: null, conversationHistory: [],
+    watchlistNote: null, spottedBy: null, spottedAt: null, spottedWhere: null,
   },
   {
     id: '10', name: 'Zack Guzman', xHandle: 'zaboratory', email: 'zack@coinage.media', phone: null,
@@ -240,6 +267,9 @@ const DEMO_GUESTS: Guest[] = [
     followerCountAtFirstContact: 105000,
     appearancesLast30Days: 3, appearancesLast60Days: 6, appearancesLast90Days: 8,
     daysSinceLastAppearance: 8, isRotationCandidate: false,
+    instagramHandle: 'zackguzman', linkedinUrl: null,
+    communicationStyle: null, conversationHistory: [],
+    watchlistNote: null, spottedBy: null, spottedAt: null, spottedWhere: null,
   },
   {
     id: '11', name: 'Kate Rooney', xHandle: 'katerooney', email: null, phone: null,
@@ -262,6 +292,9 @@ const DEMO_GUESTS: Guest[] = [
     followerCountAtFirstContact: 85000,
     appearancesLast30Days: 0, appearancesLast60Days: 0, appearancesLast90Days: 0,
     daysSinceLastAppearance: null, isRotationCandidate: false,
+    instagramHandle: null, linkedinUrl: null,
+    communicationStyle: null, conversationHistory: [],
+    watchlistNote: 'CNBC reporter, great for credibility. Exploring off-hours availability.', spottedBy: 'Chelsea', spottedAt: new Date('2024-10-01'), spottedWhere: 'Bitcoin Miami conference',
   },
   {
     id: '12', name: 'Ran Neuner', xHandle: 'CryptoBanter', email: 'ran@cryptobanter.com', phone: null,
@@ -285,6 +318,9 @@ const DEMO_GUESTS: Guest[] = [
     followerCountAtFirstContact: 710000,
     appearancesLast30Days: 1, appearancesLast60Days: 3, appearancesLast90Days: 4,
     daysSinceLastAppearance: 21, isRotationCandidate: false,
+    instagramHandle: null, linkedinUrl: null,
+    communicationStyle: null, conversationHistory: [],
+    watchlistNote: null, spottedBy: null, spottedAt: null, spottedWhere: null,
   },
   {
     id: '13', name: 'Layah Heilpern', xHandle: 'LayahHeilpern', email: null, phone: null,
@@ -307,6 +343,9 @@ const DEMO_GUESTS: Guest[] = [
     followerCountAtFirstContact: 390000,
     appearancesLast30Days: 1, appearancesLast60Days: 1, appearancesLast90Days: 2,
     daysSinceLastAppearance: 36, isRotationCandidate: false,
+    instagramHandle: null, linkedinUrl: null,
+    communicationStyle: null, conversationHistory: [],
+    watchlistNote: null, spottedBy: null, spottedAt: null, spottedWhere: null,
   },
   {
     id: '14', name: 'Mario Nawfal', xHandle: 'MarioNawfal', email: null, phone: null,
@@ -330,6 +369,9 @@ const DEMO_GUESTS: Guest[] = [
     followerCountAtFirstContact: 1100000,
     appearancesLast30Days: 4, appearancesLast60Days: 8, appearancesLast90Days: 10,
     daysSinceLastAppearance: 6, isRotationCandidate: false,
+    instagramHandle: null, linkedinUrl: null,
+    communicationStyle: null, conversationHistory: [],
+    watchlistNote: null, spottedBy: null, spottedAt: null, spottedWhere: null,
   },
   {
     id: '15', name: 'Credible Crypto', xHandle: 'CredibleCrypto', email: null, phone: null,
@@ -352,6 +394,9 @@ const DEMO_GUESTS: Guest[] = [
     followerCountAtFirstContact: 360000,
     appearancesLast30Days: 1, appearancesLast60Days: 2, appearancesLast90Days: 3,
     daysSinceLastAppearance: 29, isRotationCandidate: false,
+    instagramHandle: null, linkedinUrl: null,
+    communicationStyle: null, conversationHistory: [],
+    watchlistNote: null, spottedBy: null, spottedAt: null, spottedWhere: null,
   },
   {
     id: '16', name: 'Altcoin Sherpa', xHandle: 'AltcoinSherpa', email: null, phone: null,
@@ -374,6 +419,9 @@ const DEMO_GUESTS: Guest[] = [
     followerCountAtFirstContact: 200000,
     appearancesLast30Days: 0, appearancesLast60Days: 1, appearancesLast90Days: 2,
     daysSinceLastAppearance: 62, isRotationCandidate: false,
+    instagramHandle: null, linkedinUrl: null,
+    communicationStyle: null, conversationHistory: [],
+    watchlistNote: null, spottedBy: null, spottedAt: null, spottedWhere: null,
   },
   {
     id: '17', name: 'Pentoshi', xHandle: 'Pentosh1', email: null, phone: null,
@@ -397,6 +445,9 @@ const DEMO_GUESTS: Guest[] = [
     followerCountAtFirstContact: 620000,
     appearancesLast30Days: 1, appearancesLast60Days: 3, appearancesLast90Days: 4,
     daysSinceLastAppearance: 23, isRotationCandidate: false,
+    instagramHandle: null, linkedinUrl: null,
+    communicationStyle: null, conversationHistory: [],
+    watchlistNote: null, spottedBy: null, spottedAt: null, spottedWhere: null,
   },
   {
     id: '18', name: 'Cobie', xHandle: 'coaboratory', email: null, phone: null,
@@ -419,6 +470,9 @@ const DEMO_GUESTS: Guest[] = [
     followerCountAtFirstContact: 700000,
     appearancesLast30Days: 0, appearancesLast60Days: 0, appearancesLast90Days: 0,
     daysSinceLastAppearance: 158, isRotationCandidate: false,
+    instagramHandle: null, linkedinUrl: null,
+    communicationStyle: null, conversationHistory: [],
+    watchlistNote: 'Huge following, rarely does shows. Keep monitoring for openings.', spottedBy: 'Ryan', spottedAt: new Date('2024-07-01'), spottedWhere: 'UpOnly alumni spaces',
   },
   {
     id: '19', name: 'ZachXBT', xHandle: 'zachxbt', email: null, phone: null,
@@ -441,6 +495,9 @@ const DEMO_GUESTS: Guest[] = [
     followerCountAtFirstContact: 470000,
     appearancesLast30Days: 0, appearancesLast60Days: 0, appearancesLast90Days: 0,
     daysSinceLastAppearance: 111, isRotationCandidate: true,
+    instagramHandle: null, linkedinUrl: null,
+    communicationStyle: null, conversationHistory: [],
+    watchlistNote: null, spottedBy: null, spottedAt: null, spottedWhere: null,
   },
   {
     id: '20', name: 'Darius Dale', xHandle: '42aboratory', email: 'darius@42macro.com', phone: null,
@@ -464,6 +521,9 @@ const DEMO_GUESTS: Guest[] = [
     followerCountAtFirstContact: 140000,
     appearancesLast30Days: 2, appearancesLast60Days: 4, appearancesLast90Days: 5,
     daysSinceLastAppearance: 11, isRotationCandidate: false,
+    instagramHandle: null, linkedinUrl: 'https://linkedin.com/in/dariusdale',
+    communicationStyle: null, conversationHistory: [],
+    watchlistNote: null, spottedBy: null, spottedAt: null, spottedWhere: null,
   },
   {
     id: '21', name: 'Luke Gromen', xHandle: 'LukeGromen', email: null, phone: null,
@@ -487,6 +547,9 @@ const DEMO_GUESTS: Guest[] = [
     followerCountAtFirstContact: 170000,
     appearancesLast30Days: 1, appearancesLast60Days: 2, appearancesLast90Days: 3,
     daysSinceLastAppearance: 19, isRotationCandidate: false,
+    instagramHandle: null, linkedinUrl: null,
+    communicationStyle: null, conversationHistory: [],
+    watchlistNote: null, spottedBy: null, spottedAt: null, spottedWhere: null,
   },
   {
     id: '22', name: 'Jeff Snider', xHandle: 'JeffSnider_AIP', email: null, phone: null,
@@ -509,6 +572,9 @@ const DEMO_GUESTS: Guest[] = [
     followerCountAtFirstContact: 100000,
     appearancesLast30Days: 0, appearancesLast60Days: 1, appearancesLast90Days: 2,
     daysSinceLastAppearance: 54, isRotationCandidate: false,
+    instagramHandle: null, linkedinUrl: null,
+    communicationStyle: null, conversationHistory: [],
+    watchlistNote: null, spottedBy: null, spottedAt: null, spottedWhere: null,
   },
   {
     id: '23', name: 'Willy Woo', xHandle: 'woonomic', email: null, phone: null,
@@ -532,6 +598,9 @@ const DEMO_GUESTS: Guest[] = [
     followerCountAtFirstContact: 920000,
     appearancesLast30Days: 1, appearancesLast60Days: 2, appearancesLast90Days: 2,
     daysSinceLastAppearance: 27, isRotationCandidate: false,
+    instagramHandle: null, linkedinUrl: null,
+    communicationStyle: null, conversationHistory: [],
+    watchlistNote: null, spottedBy: null, spottedAt: null, spottedWhere: null,
   },
   {
     id: '24', name: 'Gareth Soloway', xHandle: 'GarethSoloway', email: null, phone: null,
@@ -556,6 +625,9 @@ const DEMO_GUESTS: Guest[] = [
     followerCountAtFirstContact: 280000,
     appearancesLast30Days: 3, appearancesLast60Days: 5, appearancesLast90Days: 7,
     daysSinceLastAppearance: 9, isRotationCandidate: false,
+    instagramHandle: 'garethsoloway', linkedinUrl: 'https://linkedin.com/in/garethsoloway',
+    communicationStyle: null, conversationHistory: [],
+    watchlistNote: null, spottedBy: null, spottedAt: null, spottedWhere: null,
   },
   {
     id: '25', name: 'Tone Vays', xHandle: 'ToneVays', email: 'tone@tonevays.com', phone: null,
@@ -580,6 +652,9 @@ const DEMO_GUESTS: Guest[] = [
     followerCountAtFirstContact: 145000,
     appearancesLast30Days: 0, appearancesLast60Days: 0, appearancesLast90Days: 1,
     daysSinceLastAppearance: 67, isRotationCandidate: false,
+    instagramHandle: null, linkedinUrl: null,
+    communicationStyle: null, conversationHistory: [],
+    watchlistNote: null, spottedBy: null, spottedAt: null, spottedWhere: null,
   },
 ];
 
@@ -675,6 +750,10 @@ export default function GuestsPageWrapper() {
 function GuestsPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
+
+  // Tab
+  type GuestTab = 'all' | 'watchlist';
+  const [activeTab, setActiveTab] = useState<GuestTab>('all');
 
   // Search
   const [search, setSearch] = useState('');
@@ -813,8 +892,23 @@ function GuestsPage() {
       );
     }
 
+    // Platform availability
+    if (filters.platformAvailability !== 'all') {
+      switch (filters.platformAvailability) {
+        case 'has_x': result = result.filter(g => !!g.xHandle); break;
+        case 'has_instagram': result = result.filter(g => !!g.instagramHandle); break;
+        case 'has_linkedin': result = result.filter(g => !!g.linkedinUrl); break;
+        case 'has_email': result = result.filter(g => !!g.email); break;
+      }
+    }
+
     return result;
   }, [guests, search, filters]);
+
+  // Watchlist guests
+  const watchlistGuests = useMemo(() =>
+    guests.filter((g) => g.lifecycleStage === 'prospect' && !!g.watchlistNote),
+  [guests]);
 
   // Pagination
   const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
@@ -887,6 +981,14 @@ function GuestsPage() {
       appearancesLast90Days: 0,
       daysSinceLastAppearance: null,
       isRotationCandidate: false,
+      instagramHandle: null,
+      linkedinUrl: null,
+      communicationStyle: null,
+      conversationHistory: [],
+      watchlistNote: null,
+      spottedBy: null,
+      spottedAt: null,
+      spottedWhere: null,
     };
 
     setGuests((prev) => [newGuest, ...prev]);
@@ -937,198 +1039,340 @@ function GuestsPage() {
         </div>
       </div>
 
-      {/* Filters */}
-      <GuestFiltersBar
-        filters={filters}
-        onChange={setFilters}
-        onReset={() => setFilters(DEFAULT_FILTERS)}
-      />
+      {/* Tab Switcher */}
+      <div className="flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-1 w-fit">
+        <button
+          onClick={() => setActiveTab('all')}
+          className={`inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors ${
+            activeTab === 'all'
+              ? 'bg-[#0E61FC] text-white'
+              : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+          }`}
+        >
+          All Guests
+          <span className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${
+            activeTab === 'all' ? 'bg-white/20 text-white' : 'bg-[var(--bg-hover)] text-[var(--text-tertiary)]'
+          }`}>
+            {filtered.length}
+          </span>
+        </button>
+        <button
+          onClick={() => setActiveTab('watchlist')}
+          className={`inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors ${
+            activeTab === 'watchlist'
+              ? 'bg-[#0E61FC] text-white'
+              : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+          }`}
+        >
+          <Eye className="h-3.5 w-3.5" />
+          Watchlist
+          <span className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${
+            activeTab === 'watchlist' ? 'bg-white/20 text-white' : 'bg-[var(--bg-hover)] text-[var(--text-tertiary)]'
+          }`}>
+            {watchlistGuests.length}
+          </span>
+        </button>
+      </div>
 
-      {/* Table */}
-      {paginated.length === 0 ? (
-        <EmptyState
-          icon={Users}
-          title="No guests found"
-          description={
-            search || filters !== DEFAULT_FILTERS
-              ? 'Try adjusting your search or filters.'
-              : 'Add your first guest to get started.'
-          }
-          action={
-            !search
-              ? { label: 'Add Guest', onClick: openAddModal }
-              : undefined
-          }
-        />
-      ) : (
-        <div className="w-full overflow-hidden rounded-lg border border-[var(--border-subtle)]">
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-[var(--border-subtle)] bg-[#0f0f0f]">
-                  <th className="px-4 py-3 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
-                    Guest
-                  </th>
-                  <th className="hidden sm:table-cell px-4 py-3 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
-                    Flag
-                  </th>
-                  <th className="px-4 py-3 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
-                    X Handle
-                  </th>
-                  <th className="hidden md:table-cell px-4 py-3 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)] cursor-pointer select-none hover:text-[var(--text-secondary)]">
-                    Followers
-                  </th>
-                  <th className="hidden lg:table-cell px-4 py-3 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
-                    Tags
-                  </th>
-                  <th className="hidden xl:table-cell px-4 py-3 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
-                    Region
-                  </th>
-                  <th className="hidden md:table-cell px-4 py-3 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
-                    Stage
-                  </th>
-                  <th className="hidden md:table-cell px-4 py-3 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
-                    Quality
-                  </th>
-                  <th className="hidden lg:table-cell px-4 py-3 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
-                    Last Appeared
-                  </th>
-                  <th className="hidden lg:table-cell px-4 py-3 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
-                    Appearances
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {paginated.map((guest, i) => (
-                  <tr
-                    key={guest.id}
-                    onClick={() => router.push(`/guests/${guest.id}`)}
-                    className={`border-b border-[var(--border-subtle)] last:border-b-0 cursor-pointer transition-colors hover:bg-[var(--bg-hover)] ${
-                      i % 2 === 0 ? 'bg-[var(--bg-secondary)]' : 'bg-[#0f0f0f]'
-                    } ${guest.flag === 'blacklisted' ? 'border-l-2 border-l-[#f87171]' : ''}`}
-                  >
-                    {/* Avatar + Name */}
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        <Avatar name={guest.name} size="sm" />
-                        <span className="font-medium text-[var(--text-primary)]">{guest.name}</span>
-                      </div>
-                    </td>
-                    {/* Flag */}
-                    <td className="hidden sm:table-cell px-4 py-3">
-                      {guest.flag === 'blacklisted' && (
-                        <div className="group relative">
-                          <ShieldOff className="h-4 w-4 text-[#f87171]" />
-                          {guest.flagReason && (
-                            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-50 w-48 rounded-lg border border-[var(--border-subtle)] bg-[#1a1a1a] px-3 py-2 text-xs text-[var(--text-secondary)] shadow-xl">
-                              {guest.flagReason}
+      {activeTab === 'all' && (
+        <>
+          {/* Filters */}
+          <GuestFiltersBar
+            filters={filters}
+            onChange={setFilters}
+            onReset={() => setFilters(DEFAULT_FILTERS)}
+          />
+
+          {/* Table */}
+          {paginated.length === 0 ? (
+            <EmptyState
+              icon={Users}
+              title="No guests found"
+              description={
+                search || filters !== DEFAULT_FILTERS
+                  ? 'Try adjusting your search or filters.'
+                  : 'Add your first guest to get started.'
+              }
+              action={
+                !search
+                  ? { label: 'Add Guest', onClick: openAddModal }
+                  : undefined
+              }
+            />
+          ) : (
+            <div className="w-full overflow-hidden rounded-lg border border-[var(--border-subtle)]">
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-[var(--border-subtle)] bg-[#0f0f0f]">
+                      <th className="px-4 py-3 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+                        Guest
+                      </th>
+                      <th className="hidden sm:table-cell px-4 py-3 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+                        Flag
+                      </th>
+                      <th className="px-4 py-3 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+                        X Handle
+                      </th>
+                      <th className="hidden md:table-cell px-4 py-3 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)] cursor-pointer select-none hover:text-[var(--text-secondary)]">
+                        Followers
+                      </th>
+                      <th className="hidden lg:table-cell px-4 py-3 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+                        Tags
+                      </th>
+                      <th className="hidden xl:table-cell px-4 py-3 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+                        Region
+                      </th>
+                      <th className="hidden md:table-cell px-4 py-3 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+                        Stage
+                      </th>
+                      <th className="hidden md:table-cell px-4 py-3 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+                        Quality
+                      </th>
+                      <th className="hidden lg:table-cell px-4 py-3 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+                        Last Appeared
+                      </th>
+                      <th className="hidden lg:table-cell px-4 py-3 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+                        Appearances
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {paginated.map((guest, i) => (
+                      <tr
+                        key={guest.id}
+                        onClick={() => router.push(`/guests/${guest.id}`)}
+                        className={`border-b border-[var(--border-subtle)] last:border-b-0 cursor-pointer transition-colors hover:bg-[var(--bg-hover)] ${
+                          i % 2 === 0 ? 'bg-[var(--bg-secondary)]' : 'bg-[#0f0f0f]'
+                        } ${guest.flag === 'blacklisted' ? 'border-l-2 border-l-[#f87171]' : ''}`}
+                      >
+                        {/* Avatar + Name */}
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-3">
+                            <Avatar name={guest.name} size="sm" />
+                            <span className="font-medium text-[var(--text-primary)]">{guest.name}</span>
+                          </div>
+                        </td>
+                        {/* Flag */}
+                        <td className="hidden sm:table-cell px-4 py-3">
+                          {guest.flag === 'blacklisted' && (
+                            <div className="group relative">
+                              <ShieldOff className="h-4 w-4 text-[#f87171]" />
+                              {guest.flagReason && (
+                                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-50 w-48 rounded-lg border border-[var(--border-subtle)] bg-[#1a1a1a] px-3 py-2 text-xs text-[var(--text-secondary)] shadow-xl">
+                                  {guest.flagReason}
+                                </div>
+                              )}
                             </div>
                           )}
-                        </div>
-                      )}
-                      {guest.flag === 'red_flag' && (
-                        <div className="group relative">
-                          <AlertTriangle className="h-4 w-4 text-[#f97316]" />
-                          {guest.flagReason && (
-                            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-50 w-48 rounded-lg border border-[var(--border-subtle)] bg-[#1a1a1a] px-3 py-2 text-xs text-[var(--text-secondary)] shadow-xl">
-                              {guest.flagReason}
+                          {guest.flag === 'red_flag' && (
+                            <div className="group relative">
+                              <AlertTriangle className="h-4 w-4 text-[#f97316]" />
+                              {guest.flagReason && (
+                                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-50 w-48 rounded-lg border border-[var(--border-subtle)] bg-[#1a1a1a] px-3 py-2 text-xs text-[var(--text-secondary)] shadow-xl">
+                                  {guest.flagReason}
+                                </div>
+                              )}
                             </div>
                           )}
-                        </div>
-                      )}
-                      {guest.flag === 'caution' && (
-                        <div className="group relative">
-                          <AlertCircle className="h-4 w-4 text-[#fbbf24]" />
-                          {guest.flagReason && (
-                            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-50 w-48 rounded-lg border border-[var(--border-subtle)] bg-[#1a1a1a] px-3 py-2 text-xs text-[var(--text-secondary)] shadow-xl">
-                              {guest.flagReason}
+                          {guest.flag === 'caution' && (
+                            <div className="group relative">
+                              <AlertCircle className="h-4 w-4 text-[#fbbf24]" />
+                              {guest.flagReason && (
+                                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-50 w-48 rounded-lg border border-[var(--border-subtle)] bg-[#1a1a1a] px-3 py-2 text-xs text-[var(--text-secondary)] shadow-xl">
+                                  {guest.flagReason}
+                                </div>
+                              )}
                             </div>
                           )}
-                        </div>
-                      )}
-                    </td>
-                    {/* X Handle */}
-                    <td className="px-4 py-3 text-[#0E61FC]">
-                      {guest.xHandle ? `@${guest.xHandle}` : '\u2014'}
-                    </td>
-                    {/* Followers */}
-                    <td className="hidden md:table-cell px-4 py-3 text-[var(--text-secondary)]">
-                      {guest.followerCount ? formatNumber(guest.followerCount) : '\u2014'}
-                    </td>
-                    {/* Tags */}
-                    <td className="hidden lg:table-cell px-4 py-3">
-                      <div className="flex flex-wrap gap-1">
-                        {guest.categoryTags?.slice(0, 3).map((tag) => (
-                          <span
-                            key={tag}
-                            className="rounded-md bg-[var(--bg-hover)] px-2 py-0.5 text-xs text-[var(--text-secondary)]"
-                          >
-                            {tag}
+                        </td>
+                        {/* X Handle */}
+                        <td className="px-4 py-3 text-[#0E61FC]">
+                          {guest.xHandle ? `@${guest.xHandle}` : '\u2014'}
+                        </td>
+                        {/* Followers */}
+                        <td className="hidden md:table-cell px-4 py-3 text-[var(--text-secondary)]">
+                          {guest.followerCount ? formatNumber(guest.followerCount) : '\u2014'}
+                        </td>
+                        {/* Tags */}
+                        <td className="hidden lg:table-cell px-4 py-3">
+                          <div className="flex flex-wrap gap-1">
+                            {guest.categoryTags?.slice(0, 3).map((tag) => (
+                              <span
+                                key={tag}
+                                className="rounded-md bg-[var(--bg-hover)] px-2 py-0.5 text-xs text-[var(--text-secondary)]"
+                              >
+                                {tag}
+                              </span>
+                            ))}
+                            {(guest.categoryTags?.length ?? 0) > 3 && (
+                              <span className="rounded-md bg-[var(--bg-hover)] px-2 py-0.5 text-xs text-[var(--text-tertiary)]">
+                                +{(guest.categoryTags?.length ?? 0) - 3}
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                        {/* Region */}
+                        <td className="hidden xl:table-cell px-4 py-3">
+                          <span className="text-xs text-[var(--text-secondary)]">
+                            {regionAbbrev(guest.region)}
                           </span>
-                        ))}
-                        {(guest.categoryTags?.length ?? 0) > 3 && (
-                          <span className="rounded-md bg-[var(--bg-hover)] px-2 py-0.5 text-xs text-[var(--text-tertiary)]">
-                            +{(guest.categoryTags?.length ?? 0) - 3}
+                        </td>
+                        {/* Stage */}
+                        <td className="hidden md:table-cell px-4 py-3">
+                          <StatusBadge status={guest.lifecycleStage} />
+                        </td>
+                        {/* Quality */}
+                        <td className="hidden md:table-cell px-4 py-3">
+                          <span className={`font-semibold ${qualityColor(guest.qualityScore)}`}>
+                            {guest.qualityScore !== null ? guest.qualityScore.toFixed(1) : '\u2014'}
+                          </span>
+                        </td>
+                        {/* Last Appeared */}
+                        <td className="hidden lg:table-cell px-4 py-3 text-[var(--text-secondary)]">
+                          {guest.lastAppearanceDate
+                            ? formatRelative(guest.lastAppearanceDate)
+                            : 'Never'}
+                        </td>
+                        {/* Appearances */}
+                        <td className="hidden lg:table-cell px-4 py-3 text-[var(--text-secondary)]">
+                          {guest.totalAppearances ?? 0}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Pagination */}
+              {totalPages > 1 && (
+                <div className="flex items-center justify-between border-t border-[var(--border-subtle)] bg-[#0f0f0f] px-4 py-3">
+                  <span className="text-sm text-[var(--text-tertiary)]">
+                    Page {page} of {totalPages}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      disabled={page === 1}
+                      className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-3 py-1.5 text-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-40 disabled:cursor-not-allowed"
+                    >
+                      <ChevronLeft className="h-3.5 w-3.5" />
+                      Prev
+                    </button>
+                    <button
+                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                      disabled={page === totalPages}
+                      className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-3 py-1.5 text-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-40 disabled:cursor-not-allowed"
+                    >
+                      Next
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </>
+      )}
+
+      {/* Watchlist View */}
+      {activeTab === 'watchlist' && (
+        <div>
+          {watchlistGuests.length === 0 ? (
+            <EmptyState
+              icon={Eye}
+              title="No watchlist guests"
+              description="Add prospects with watchlist notes to track them here."
+            />
+          ) : (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {watchlistGuests.map((guest) => (
+                <div
+                  key={guest.id}
+                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-5 transition-colors hover:border-[#0E61FC]/30"
+                >
+                  {/* Guest header */}
+                  <div className="flex items-start gap-3 mb-3">
+                    <Avatar name={guest.name} size="sm" />
+                    <div className="min-w-0 flex-1">
+                      <button
+                        onClick={() => router.push(`/guests/${guest.id}`)}
+                        className="text-sm font-semibold text-[var(--text-primary)] hover:text-[#0E61FC] transition-colors"
+                      >
+                        {guest.name}
+                      </button>
+                      <div className="flex items-center gap-2">
+                        {guest.xHandle && (
+                          <span className="text-xs text-[#0E61FC]">@{guest.xHandle}</span>
+                        )}
+                        {guest.followerCount && (
+                          <span className="text-xs text-[var(--text-tertiary)]">
+                            {formatNumber(guest.followerCount)} followers
                           </span>
                         )}
                       </div>
-                    </td>
-                    {/* Region */}
-                    <td className="hidden xl:table-cell px-4 py-3">
-                      <span className="text-xs text-[var(--text-secondary)]">
-                        {regionAbbrev(guest.region)}
-                      </span>
-                    </td>
-                    {/* Stage */}
-                    <td className="hidden md:table-cell px-4 py-3">
-                      <StatusBadge status={guest.lifecycleStage} />
-                    </td>
-                    {/* Quality */}
-                    <td className="hidden md:table-cell px-4 py-3">
-                      <span className={`font-semibold ${qualityColor(guest.qualityScore)}`}>
-                        {guest.qualityScore !== null ? guest.qualityScore.toFixed(1) : '\u2014'}
-                      </span>
-                    </td>
-                    {/* Last Appeared */}
-                    <td className="hidden lg:table-cell px-4 py-3 text-[var(--text-secondary)]">
-                      {guest.lastAppearanceDate
-                        ? formatRelative(guest.lastAppearanceDate)
-                        : 'Never'}
-                    </td>
-                    {/* Appearances */}
-                    <td className="hidden lg:table-cell px-4 py-3 text-[var(--text-secondary)]">
-                      {guest.totalAppearances ?? 0}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                    </div>
+                  </div>
 
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="flex items-center justify-between border-t border-[var(--border-subtle)] bg-[#0f0f0f] px-4 py-3">
-              <span className="text-sm text-[var(--text-tertiary)]">
-                Page {page} of {totalPages}
-              </span>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  disabled={page === 1}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-3 py-1.5 text-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  <ChevronLeft className="h-3.5 w-3.5" />
-                  Prev
-                </button>
-                <button
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  disabled={page === totalPages}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-3 py-1.5 text-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  Next
-                  <ChevronRight className="h-3.5 w-3.5" />
-                </button>
-              </div>
+                  {/* Spotted info */}
+                  {guest.spottedBy && (
+                    <div className="mb-3 flex items-center gap-1.5 text-xs text-[var(--text-tertiary)]">
+                      <MapPin className="h-3 w-3 shrink-0" />
+                      <span>
+                        Spotted by <span className="text-[var(--text-secondary)]">{guest.spottedBy}</span>
+                        {guest.spottedWhere && (
+                          <> at <span className="text-[var(--text-secondary)]">{guest.spottedWhere}</span></>
+                        )}
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Watchlist note */}
+                  <p className="mb-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    {guest.watchlistNote}
+                  </p>
+
+                  {/* Date added */}
+                  {guest.spottedAt && (
+                    <p className="mb-4 text-xs text-[var(--text-tertiary)]">
+                      Added {formatDate(guest.spottedAt)}
+                    </p>
+                  )}
+
+                  {/* Actions */}
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => {
+                        setGuests((prev) =>
+                          prev.map((g) =>
+                            g.id === guest.id
+                              ? { ...g, lifecycleStage: 'contacted', updatedAt: new Date() }
+                              : g
+                          )
+                        );
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#22c55e]/10 px-3 py-1.5 text-xs font-medium text-[#22c55e] transition-colors hover:bg-[#22c55e]/20"
+                    >
+                      Promote to Contacted
+                    </button>
+                    <button
+                      onClick={() => {
+                        setGuests((prev) =>
+                          prev.map((g) =>
+                            g.id === guest.id
+                              ? { ...g, watchlistNote: null, updatedAt: new Date() }
+                              : g
+                          )
+                        );
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--text-tertiary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-secondary)]"
+                    >
+                      <XCircle className="h-3 w-3" />
+                      Dismiss
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>

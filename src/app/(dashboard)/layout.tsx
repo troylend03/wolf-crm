@@ -13,6 +13,7 @@ import {
   Menu,
   Moon,
   Search,
+  Sparkles,
   Sun,
   Tv,
   Users,
@@ -25,14 +26,18 @@ import { useTheme } from '@/lib/theme';
    ────────────────────────────────────────────── */
 
 const DEMO_CMD_GUESTS = [
-  { id: '1', name: 'Dan Niles' },
-  { id: '2', name: 'Raoul Pal' },
-  { id: '3', name: 'Scott Melker' },
-  { id: '4', name: 'Anthony Pompliano' },
-  { id: '5', name: 'Layah Heilpern' },
-  { id: '6', name: 'Gareth Soloway' },
-  { id: '7', name: 'Credible Crypto' },
-  { id: '8', name: 'Wendy O' },
+  { id: '1', name: 'Dan Niles', categoryTags: ['analyst', 'macro', 'stocks', 'tech'], temperatureTags: ['great_energy', 'knowledgeable', 'professional'], daysSinceLastAppearance: 13 },
+  { id: '2', name: 'Raoul Pal', categoryTags: ['macro', 'crypto'], temperatureTags: ['great_energy', 'knowledgeable'], daysSinceLastAppearance: 22 },
+  { id: '3', name: 'Scott Melker', categoryTags: ['trader', 'crypto'], temperatureTags: ['great_energy', 'professional'], daysSinceLastAppearance: 7 },
+  { id: '4', name: 'Crypto Kaleo', categoryTags: ['trader', 'crypto'], temperatureTags: ['great_energy'], daysSinceLastAppearance: 35 },
+  { id: '5', name: 'GCR', categoryTags: ['trader', 'crypto', 'defi'], temperatureTags: ['unpredictable'], daysSinceLastAppearance: null },
+  { id: '6', name: 'Hsaka', categoryTags: ['trader', 'crypto'], temperatureTags: ['knowledgeable'], daysSinceLastAppearance: 45 },
+  { id: '7', name: 'Lyn Alden', categoryTags: ['analyst', 'macro', 'bitcoin'], temperatureTags: ['knowledgeable', 'professional'], daysSinceLastAppearance: 30 },
+  { id: '8', name: 'Peter Schiff', categoryTags: ['analyst', 'macro', 'stocks'], temperatureTags: ['great_energy', 'unpredictable'], daysSinceLastAppearance: 60 },
+  { id: '9', name: 'Jim Bianco', categoryTags: ['analyst', 'macro'], temperatureTags: ['knowledgeable', 'professional'], daysSinceLastAppearance: 40 },
+  { id: '10', name: 'Zack Guzman', categoryTags: ['reporter', 'stocks', 'tech'], temperatureTags: ['professional'], daysSinceLastAppearance: 15 },
+  { id: '11', name: 'Kate Rooney', categoryTags: ['reporter', 'stocks'], temperatureTags: ['professional'], daysSinceLastAppearance: null },
+  { id: '12', name: 'Anthony Pompliano', categoryTags: ['influencer', 'crypto', 'bitcoin'], temperatureTags: ['great_energy'], daysSinceLastAppearance: 5 },
 ];
 
 const DEMO_CMD_SHOWS = [
@@ -367,7 +372,7 @@ function CommandPalette({
 }: {
   open: boolean;
   onClose: () => void;
-  guests: { id: string; name: string }[];
+  guests: { id: string; name: string; categoryTags?: string[]; temperatureTags?: string[]; daysSinceLastAppearance?: number | null }[];
   shows: { id: string; name: string }[];
 }) {
   const [query, setQuery] = useState('');
@@ -402,6 +407,82 @@ function CommandPalette({
     s.name.toLowerCase().includes(q),
   );
   const hasResults = filteredGuests.length > 0 || filteredShows.length > 0;
+
+  /* ── AI-powered guest search ── */
+  function aiSearchGuests(query: string) {
+    const aq = query.toLowerCase();
+    const words = aq.split(/\s+/).filter(Boolean);
+
+    const categoryMap: Record<string, string[]> = {
+      'crypto': ['crypto', 'bitcoin', 'defi'],
+      'bitcoin': ['bitcoin', 'crypto'],
+      'trader': ['trader'],
+      'analyst': ['analyst'],
+      'macro': ['macro'],
+      'stocks': ['stocks'],
+      'tech': ['tech'],
+      'reporter': ['reporter'],
+      'influencer': ['influencer'],
+      'defi': ['defi', 'crypto'],
+    };
+
+    const tempMap: Record<string, string[]> = {
+      'energy': ['great_energy'],
+      'energetic': ['great_energy'],
+      'high energy': ['great_energy'],
+      'knowledgeable': ['knowledgeable'],
+      'professional': ['professional'],
+      'unpredictable': ['unpredictable'],
+      'entertaining': ['great_energy', 'unpredictable'],
+    };
+
+    const recencyWords = ['inactive', 'while', 'long time', 'hasn\'t been', 'absent', 'missing'];
+
+    const scored = guests.map(guest => {
+      let score = 0;
+      const reasons: string[] = [];
+
+      // Category matching
+      for (const word of words) {
+        const mapped = categoryMap[word];
+        if (mapped && guest.categoryTags?.some(t => mapped.includes(t))) {
+          score += 30;
+          reasons.push(word);
+        }
+      }
+
+      // Temperature matching
+      for (const [phrase, tags] of Object.entries(tempMap)) {
+        if (aq.includes(phrase) && guest.temperatureTags?.some(t => tags.includes(t))) {
+          score += 25;
+          reasons.push(phrase);
+        }
+      }
+
+      // Recency matching
+      if (recencyWords.some(w => aq.includes(w)) && (guest.daysSinceLastAppearance ?? 0) > 30) {
+        score += 20;
+        reasons.push(`${guest.daysSinceLastAppearance}d since last`);
+      }
+
+      // Name matching
+      if (guest.name.toLowerCase().includes(aq)) {
+        score += 50;
+        reasons.push('name match');
+      }
+
+      return { guest, score, reasons };
+    })
+    .filter(r => r.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 6);
+
+    return scored;
+  }
+
+  const words = q.split(/\s+/).filter(Boolean);
+  const isAiQuery = words.length > 2 || ['find', 'show', 'who', 'get', 'give'].some(w => q.startsWith(w));
+  const aiResults = isAiQuery && q.length > 4 ? aiSearchGuests(q) : [];
 
   return (
     <div className="fixed inset-0 z-[100] flex items-start justify-center pt-[15vh]">
@@ -448,6 +529,53 @@ function CommandPalette({
 
         {/* Results */}
         <div className="max-h-80 overflow-y-auto px-2 py-2">
+          {/* AI Suggestions section */}
+          {aiResults.length > 0 && (
+            <div>
+              <p
+                className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold uppercase tracking-wider"
+                style={{ color: 'var(--accent)' }}
+              >
+                <Sparkles size={12} />
+                AI Suggestions
+              </p>
+              {aiResults.map(({ guest, reasons }) => (
+                <Link
+                  key={`ai-${guest.id}`}
+                  href={`/guests/${guest.id}`}
+                  onClick={onClose}
+                  className="focus-ring flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors"
+                  style={{ color: 'var(--text-primary)' }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = 'var(--bg-hover)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = 'transparent';
+                  }}
+                >
+                  <div
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
+                    style={{
+                      backgroundColor: 'color-mix(in srgb, var(--accent) 15%, transparent)',
+                      color: 'var(--accent)',
+                    }}
+                  >
+                    <Sparkles size={14} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">{guest.name}</p>
+                    <p
+                      className="truncate text-xs"
+                      style={{ color: 'var(--text-tertiary)' }}
+                    >
+                      {reasons.join(' \u00B7 ')}
+                    </p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+
           {/* Guests section */}
           {filteredGuests.length > 0 && (
             <div>
@@ -525,7 +653,7 @@ function CommandPalette({
           )}
 
           {/* Empty state */}
-          {!hasResults && query.length > 0 && (
+          {!hasResults && aiResults.length === 0 && query.length > 0 && (
             <p
               className="py-8 text-center text-sm"
               style={{ color: 'var(--text-tertiary)' }}
@@ -536,12 +664,20 @@ function CommandPalette({
 
           {/* Default hint */}
           {!hasResults && query.length === 0 && (
-            <p
-              className="py-8 text-center text-sm"
-              style={{ color: 'var(--text-tertiary)' }}
-            >
-              Start typing to search guests and shows...
-            </p>
+            <div className="py-8 text-center">
+              <p
+                className="text-sm"
+                style={{ color: 'var(--text-tertiary)' }}
+              >
+                Start typing to search guests and shows...
+              </p>
+              <p
+                className="mt-2 text-xs"
+                style={{ color: 'var(--text-tertiary)', opacity: 0.7 }}
+              >
+                {'\uD83D\uDCA1'} Try: &ldquo;find me a crypto trader with high energy&rdquo;
+              </p>
+            </div>
           )}
         </div>
       </div>

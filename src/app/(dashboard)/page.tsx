@@ -20,7 +20,8 @@ import {
   Check,
 } from 'lucide-react';
 import { Avatar } from '@/components/shared/avatar';
-import type { PostShowReminder, PostShowGuest, ThankYouStatus } from '@/types';
+import { getInitials } from '@/lib/utils';
+import type { PostShowReminder, PostShowGuest, ThankYouStatus, FollowUpItem, FollowUpReason } from '@/types';
 
 /* ──────────────────────────────────────────────
    Demo data
@@ -212,6 +213,48 @@ const DEMO_COMPLETED_SHOWS_INITIAL: PostShowReminder[] = [
   },
 ];
 
+// ─── Follow-Up Queue Demo Data ──────────────────────────────────────────────
+
+const FOLLOW_UP_QUEUE: FollowUpItem[] = [
+  {
+    guestId: '1', guestName: 'Dan Niles', xHandle: 'danniles',
+    lastContactDate: new Date(Date.now() - 9 * 86400000),
+    daysSinceContact: 9, reason: 'stale_contact',
+    reasonLabel: 'Last contacted 9 days ago', lifecycleStage: 'retained',
+  },
+  {
+    guestId: '8', guestName: 'Peter Schiff', xHandle: 'PeterSchiff',
+    lastContactDate: new Date(Date.now() - 13 * 86400000),
+    daysSinceContact: 13, reason: 'no_response',
+    reasonLabel: 'Invited 13 days ago — no response', lifecycleStage: 'contacted',
+  },
+  {
+    guestId: '7', guestName: 'Lyn Alden', xHandle: 'LynAldenContact',
+    lastContactDate: new Date(Date.now() - 26 * 86400000),
+    daysSinceContact: 26, reason: 'stale_contact',
+    reasonLabel: 'Last contacted 26 days ago', lifecycleStage: 'retained',
+  },
+  {
+    guestId: '12', guestName: 'Ran Neuner', xHandle: 'CryptoBanter',
+    lastContactDate: new Date(Date.now() - 19 * 86400000),
+    daysSinceContact: 19, reason: 'retention_reachout',
+    reasonLabel: "Hasn't appeared in 21 days — retained guest", lifecycleStage: 'retained',
+  },
+  {
+    guestId: '9', guestName: 'Jim Bianco', xHandle: 'biaboratory',
+    lastContactDate: new Date(Date.now() - 23 * 86400000),
+    daysSinceContact: 23, reason: 'no_response',
+    reasonLabel: 'No invite follow-up in 23 days', lifecycleStage: 'responded',
+  },
+];
+
+const FOLLOW_UP_REASON_COLORS: Record<FollowUpReason, { bg: string; text: string }> = {
+  stale_contact: { bg: '#eab30815', text: '#eab308' },
+  no_response: { bg: '#f9731615', text: '#f97316' },
+  retention_reachout: { bg: '#0E61FC15', text: '#0E61FC' },
+  overdue_invite: { bg: '#ef444415', text: '#ef4444' },
+};
+
 /* ──────────────────────────────────────────────
    Component
    ────────────────────────────────────────────── */
@@ -223,6 +266,7 @@ export default function DashboardPage() {
   );
   const [noteInputs, setNoteInputs] = useState<Record<string, string>>({});
   const [showNoteFor, setShowNoteFor] = useState<string | null>(null);
+  const [followUpQueue, setFollowUpQueue] = useState<FollowUpItem[]>(FOLLOW_UP_QUEUE);
 
   function handleSendThankYou(showId: string, guestId: string) {
     const noteKey = `${showId}-${guestId}`;
@@ -629,6 +673,130 @@ export default function DashboardPage() {
                         </div>
                       );
                     })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* ── Follow-Up Queue ── */}
+      {followUpQueue.length > 0 && (
+        <section>
+          <div className="mb-4 flex items-center gap-2">
+            <Clock size={20} style={{ color: '#FF9F0A' }} />
+            <h2
+              className="text-lg font-semibold"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              Follow-Up Queue
+            </h2>
+            <span
+              className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+              style={{
+                backgroundColor: '#FF9F0A15',
+                color: '#FF9F0A',
+              }}
+            >
+              {followUpQueue.length}
+            </span>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-1 lg:grid-cols-2">
+            {followUpQueue.map((item) => {
+              const reasonColor = FOLLOW_UP_REASON_COLORS[item.reason];
+              return (
+                <div
+                  key={item.guestId}
+                  className="flex items-center gap-3 rounded-2xl p-4"
+                  style={{
+                    backgroundColor: 'var(--bg-secondary)',
+                    border: '1px solid var(--border-subtle)',
+                  }}
+                >
+                  {/* Initials Avatar */}
+                  <div
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-bold"
+                    style={{
+                      backgroundColor: 'var(--bg-hover)',
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    {getInitials(item.guestName)}
+                  </div>
+
+                  {/* Info */}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <p
+                        className="truncate text-sm font-semibold"
+                        style={{ color: 'var(--text-primary)' }}
+                      >
+                        {item.guestName}
+                      </p>
+                      {item.xHandle && (
+                        <a
+                          href={`https://x.com/${item.xHandle}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="shrink-0 text-xs transition-colors hover:underline"
+                          style={{ color: 'var(--text-tertiary)' }}
+                        >
+                          @{item.xHandle}
+                        </a>
+                      )}
+                    </div>
+                    <div className="mt-1 flex items-center gap-2">
+                      <span
+                        className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                        style={{
+                          backgroundColor: reasonColor.bg,
+                          color: reasonColor.text,
+                        }}
+                      >
+                        {item.reasonLabel}
+                      </span>
+                      <span
+                        className="text-[10px] font-medium"
+                        style={{ color: 'var(--text-tertiary)' }}
+                      >
+                        {item.daysSinceContact}d ago
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex shrink-0 items-center gap-2">
+                    <button
+                      className="rounded-lg px-3 py-1.5 text-xs font-medium text-white transition-colors"
+                      style={{ backgroundColor: 'var(--accent)' }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.backgroundColor = 'var(--accent-hover)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = 'var(--accent)';
+                      }}
+                    >
+                      Send DM
+                    </button>
+                    <button
+                      className="rounded-lg px-3 py-1.5 text-xs font-medium transition-colors"
+                      style={{ color: 'var(--text-tertiary)' }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.color = 'var(--text-primary)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.color = 'var(--text-tertiary)';
+                      }}
+                      onClick={() =>
+                        setFollowUpQueue((prev) =>
+                          prev.filter((q) => q.guestId !== item.guestId)
+                        )
+                      }
+                    >
+                      Dismiss
+                    </button>
                   </div>
                 </div>
               );

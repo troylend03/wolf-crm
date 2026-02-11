@@ -15,7 +15,7 @@ import {
   endOfMonth,
   eachWeekOfInterval,
 } from 'date-fns';
-import { Plus, ChevronLeft, ChevronRight, CalendarDays, LayoutGrid } from 'lucide-react';
+import { Plus, ChevronLeft, ChevronRight, CalendarDays, LayoutGrid, Sun, X } from 'lucide-react';
 import { WeekView } from '@/components/calendar/week-view';
 import { ContentBlockDialog } from '@/components/calendar/content-block-dialog';
 import type { ContentBlockCardData } from '@/components/calendar/content-block-card';
@@ -313,6 +313,29 @@ function MonthView({
   );
 }
 
+// ─── DST Warning Helper ─────────────────────────────────────────────────────
+
+function getNextDstChange(): { date: Date; label: string; daysUntil: number } | null {
+  const now = new Date();
+  const year = now.getFullYear();
+  // Spring forward: second Sunday of March
+  const marchFirst = new Date(year, 2, 1);
+  const springForward = new Date(year, 2, 8 + ((7 - marchFirst.getDay()) % 7));
+  // Fall back: first Sunday of November
+  const novFirst = new Date(year, 10, 1);
+  const fallBack = new Date(year, 10, 1 + ((7 - novFirst.getDay()) % 7));
+
+  const candidates = [
+    { date: springForward, label: 'US clocks spring forward' },
+    { date: fallBack, label: 'US clocks fall back' },
+  ];
+  for (const c of candidates) {
+    const daysUntil = Math.ceil((c.date.getTime() - now.getTime()) / 86400000);
+    if (daysUntil > 0 && daysUntil <= 14) return { ...c, daysUntil };
+  }
+  return null;
+}
+
 // ─── Calendar Page ───────────────────────────────────────────────────────────
 
 export default function CalendarPage() {
@@ -323,6 +346,9 @@ export default function CalendarPage() {
   const [currentMonth, setCurrentMonth] = useState(() => new Date());
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
   const [showNewBlockDialog, setShowNewBlockDialog] = useState(false);
+  const [dstBannerVisible, setDstBannerVisible] = useState(true);
+
+  const dstChange = getNextDstChange();
 
   const contentBlocks = useMemo(() => generateDemoBlocks(), []);
 
@@ -352,6 +378,30 @@ export default function CalendarPage() {
 
   return (
     <div className="space-y-6">
+      {/* DST Warning Banner */}
+      {dstChange && dstBannerVisible && (
+        <div
+          className="flex items-center gap-3 rounded-lg px-4 py-3"
+          style={{
+            backgroundColor: '#f59e0b15',
+            border: '1px solid #f59e0b30',
+          }}
+        >
+          <Sun className="w-5 h-5 shrink-0" style={{ color: '#f59e0b' }} />
+          <p className="flex-1 text-sm font-medium" style={{ color: '#f59e0b' }}>
+            DST Alert: {dstChange.label} in {dstChange.daysUntil} day{dstChange.daysUntil !== 1 ? 's' : ''} ({format(dstChange.date, 'MMMM d')}). Check international guest schedules!
+          </p>
+          <button
+            onClick={() => setDstBannerVisible(false)}
+            className="shrink-0 rounded-md p-1 transition-colors hover:bg-[#f59e0b]/20"
+            style={{ color: '#f59e0b' }}
+            aria-label="Dismiss DST alert"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>

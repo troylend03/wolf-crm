@@ -9,12 +9,14 @@ import {
   MessageSquare,
   ChevronDown,
   Check,
+  Instagram,
+  Linkedin,
 } from 'lucide-react';
 import { Avatar } from '@/components/shared/avatar';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type Channel = 'x_dm' | 'email' | 'manual';
+type Channel = 'x_dm' | 'email' | 'instagram' | 'linkedin' | 'manual';
 
 interface GuestInfo {
   name: string;
@@ -95,6 +97,8 @@ const WOLF_ACCOUNTS: WolfAccount[] = [
 const CHANNELS: { value: Channel; label: string; icon: typeof Send }[] = [
   { value: 'x_dm', label: 'X DM', icon: MessageSquare },
   { value: 'email', label: 'Email', icon: Mail },
+  { value: 'instagram', label: 'Instagram', icon: Instagram },
+  { value: 'linkedin', label: 'LinkedIn', icon: Linkedin },
   { value: 'manual', label: 'Log Manual', icon: Phone },
 ];
 
@@ -118,6 +122,10 @@ function getActionLabel(channel: Channel): string {
       return 'Send DM';
     case 'email':
       return 'Send Email';
+    case 'instagram':
+      return 'Send IG DM';
+    case 'linkedin':
+      return 'Send LinkedIn';
     case 'manual':
       return 'Log Outreach';
   }
@@ -182,7 +190,7 @@ export function DmComposer({
     }, 1500);
   }
 
-  const charLimit = channel === 'x_dm' ? 280 : null;
+  const charLimit = channel === 'x_dm' ? 280 : channel === 'linkedin' ? 1900 : null;
   const isOverLimit = charLimit ? message.length > charLimit : false;
 
   if (!open) return null;
@@ -208,7 +216,11 @@ export function DmComposer({
                 ? 'DM Sent!'
                 : channel === 'email'
                   ? 'Email Sent!'
-                  : 'Outreach Logged!'}
+                  : channel === 'instagram'
+                    ? 'IG DM Sent!'
+                    : channel === 'linkedin'
+                      ? 'LinkedIn Message Sent!'
+                      : 'Outreach Logged!'}
             </p>
             <p className="mt-1 text-xs text-[var(--text-tertiary)]">
               Invite to {guest.name} recorded

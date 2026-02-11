@@ -11,6 +11,8 @@ import {
   BarChart3,
   Settings,
   X,
+  Scissors,
+  ExternalLink,
 } from 'lucide-react';
 
 /* ──────────────────────────────────────────────
@@ -169,6 +171,49 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
                 </li>
               );
             })}
+          </ul>
+
+          {/* ── Divider ── */}
+          <div
+            className="mx-3 my-3 h-px"
+            style={{ backgroundColor: 'var(--border-subtle)' }}
+          />
+
+          {/* ── Resources ── */}
+          <p
+            className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.08em]"
+            style={{ color: 'var(--text-tertiary)' }}
+          >
+            Resources
+          </p>
+          <ul className="flex flex-col gap-1">
+            <li>
+              <a
+                href="https://forms.wolf.financial/clipping-request"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`
+                  group flex min-h-[44px] items-center gap-3 rounded-xl px-3
+                  text-[14px] font-medium transition-colors duration-200
+                `}
+                style={{
+                  color: 'var(--text-secondary)',
+                  backgroundColor: 'transparent',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = 'var(--bg-hover)';
+                  e.currentTarget.style.color = 'var(--text-primary)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = 'transparent';
+                  e.currentTarget.style.color = 'var(--text-secondary)';
+                }}
+              >
+                <Scissors className="h-[18px] w-[18px] shrink-0" />
+                Clipping Requests
+                <ExternalLink className="ml-auto h-3 w-3 shrink-0 opacity-40" />
+              </a>
+            </li>
           </ul>
         </nav>
 

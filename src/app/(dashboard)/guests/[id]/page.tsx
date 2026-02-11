@@ -23,6 +23,10 @@ import {
   ChevronDown,
   ChevronUp,
   RotateCcw,
+  Instagram,
+  Linkedin,
+  ArrowUpRight,
+  ArrowDownLeft,
 } from 'lucide-react';
 import { Avatar } from '@/components/shared/avatar';
 import { StatusBadge } from '@/components/shared/status-badge';
@@ -41,6 +45,7 @@ import type {
   TemperatureTag,
   PartnershipPotential,
   FollowerSnapshot,
+  ConversationEntry,
 } from '@/types';
 
 // ─── Demo Data ────────────────────────────────────────────────────────────────
@@ -114,6 +119,42 @@ const DEMO_GUESTS: Record<string, DemoGuestFull> = {
     appearancesLast90Days: 4,
     daysSinceLastAppearance: 13,
     isRotationCandidate: false,
+    instagramHandle: 'danniles_official',
+    linkedinUrl: 'https://linkedin.com/in/danniles',
+    communicationStyle: 'Responds quickly to X DMs from @WolfFinancial. Prefers short, direct messages. Address as Dan, not Daniel. Likes getting topic preview beforehand.',
+    conversationHistory: [
+      {
+        id: 'conv-1', date: new Date(Date.now() - 9 * 86400000), fromAccount: '@WolfFinancial',
+        channel: 'x_dm' as const, direction: 'outbound' as const,
+        messagePreview: "Hey Dan! We'd love to have you back on the Daily Space this week. Topic is tech earnings — right up your alley.",
+        sentBy: 'Evan',
+      },
+      {
+        id: 'conv-2', date: new Date(Date.now() - 9 * 86400000 + 6300000), fromAccount: '@danniles',
+        channel: 'x_dm' as const, direction: 'inbound' as const,
+        messagePreview: "Would love to! Tuesday works for me. What time were you thinking?",
+        sentBy: 'Dan Niles',
+      },
+      {
+        id: 'conv-3', date: new Date(Date.now() - 13 * 86400000), fromAccount: 'chelsea@wolf.financial',
+        channel: 'email' as const, direction: 'outbound' as const,
+        messagePreview: "Hi Dan, here are the pre-show briefing notes for today's space. We'll be covering AAPL, MSFT, and NVDA earnings...",
+        sentBy: 'Chelsea',
+      },
+      {
+        id: 'conv-4', date: new Date(Date.now() - 20 * 86400000), fromAccount: 'chelsea@wolf.financial',
+        channel: 'email' as const, direction: 'outbound' as const,
+        messagePreview: "Thanks for an amazing segment today, Dan! Audience loved the AAPL breakdown. Hope to have you back soon.",
+        sentBy: 'Chelsea',
+      },
+      {
+        id: 'conv-5', date: new Date(Date.now() - 45 * 86400000), fromAccount: '@EvanWolf',
+        channel: 'x_dm' as const, direction: 'outbound' as const,
+        messagePreview: "Dan! Quick one — would you be down for Wolf Trading Live next Thursday? Macro deep dive.",
+        sentBy: 'Evan',
+      },
+    ],
+    watchlistNote: null, spottedBy: null, spottedAt: null, spottedWhere: null,
     history: [
       { id: 'h1', type: 'invite_sent', content: 'Invited to Wolf Financial Daily Space (Feb 5)', userName: 'Evan', createdAt: new Date('2025-02-01T14:30:00') },
       { id: 'h2', type: 'invite_response', content: 'Confirmed for Wolf Financial Daily Space (Feb 5)', userName: 'Evan', createdAt: new Date('2025-02-01T16:15:00') },
@@ -594,6 +635,14 @@ function getGuestData(id: string): DemoGuestFull | null {
     appearancesLast90Days: basic.appearancesLast90Days,
     daysSinceLastAppearance: basic.daysSinceLastAppearance,
     isRotationCandidate: basic.isRotationCandidate,
+    instagramHandle: null,
+    linkedinUrl: null,
+    communicationStyle: null,
+    conversationHistory: [],
+    watchlistNote: null,
+    spottedBy: null,
+    spottedAt: null,
+    spottedWhere: null,
     history: [
       { id: 'h1', type: 'invite_sent', content: `Invited to Wolf Financial Daily Space`, userName: 'Evan', createdAt: new Date('2025-01-15T10:00:00') },
       { id: 'h2', type: 'invite_response', content: `Confirmed for Wolf Financial Daily Space`, userName: 'Evan', createdAt: new Date('2025-01-15T12:00:00') },
@@ -638,6 +687,17 @@ const CHANNEL_LABELS: Record<string, string> = {
   text: 'Text',
   in_person: 'In Person',
   self_scheduled: 'Self-Scheduled',
+  instagram: 'Instagram',
+  linkedin: 'LinkedIn',
+};
+
+const CHANNEL_BADGE_COLORS: Record<string, string> = {
+  x_dm: 'bg-[#0E61FC]/15 text-[#0E61FC]',
+  email: 'bg-purple-500/15 text-purple-400',
+  instagram: 'bg-pink-500/15 text-pink-400',
+  linkedin: 'bg-blue-500/15 text-blue-400',
+  text: 'bg-green-500/15 text-green-400',
+  in_person: 'bg-amber-500/15 text-amber-400',
 };
 
 const SOURCE_OPTIONS: { value: GuestSource; label: string }[] = [
@@ -711,7 +771,7 @@ function getTimezoneLabel(tz: string): string {
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
-type TabKey = 'overview' | 'history' | 'appearances' | 'invites';
+type TabKey = 'overview' | 'history' | 'appearances' | 'invites' | 'conversations';
 
 export default function GuestProfilePage() {
   const rawId = useParams().id;
@@ -743,6 +803,9 @@ export default function GuestProfilePage() {
     temperatureTags: [] as TemperatureTag[],
     partnershipPotential: [] as PartnershipPotential[],
     partnershipNotes: '' as string,
+    instagramHandle: '' as string,
+    linkedinUrl: '' as string,
+    communicationStyle: '' as string,
   });
 
   // Pause form
@@ -786,6 +849,9 @@ export default function GuestProfilePage() {
       temperatureTags: [...guest.temperatureTags],
       partnershipPotential: [...guest.partnershipPotential],
       partnershipNotes: guest.partnershipNotes || '',
+      instagramHandle: guest.instagramHandle || '',
+      linkedinUrl: guest.linkedinUrl || '',
+      communicationStyle: guest.communicationStyle || '',
     });
     setShowEditModal(true);
   };
@@ -879,6 +945,7 @@ export default function GuestProfilePage() {
     { key: 'history', label: 'History' },
     { key: 'appearances', label: `Appearances (${guest.appearances.length})` },
     { key: 'invites', label: `Invites (${guest.invites.length})` },
+    { key: 'conversations', label: `Conversations (${guest.conversationHistory?.length ?? 0})` },
   ];
 
   return (
@@ -934,17 +1001,41 @@ export default function GuestProfilePage() {
             <Avatar name={guest.name} size="xl" />
             <div>
               <h1 className="text-2xl font-bold text-[var(--text-primary)]">{guest.name}</h1>
-              {guest.xHandle && (
-                <a
-                  href={`https://x.com/${guest.xHandle}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-sm text-[#0E61FC] hover:text-[#0A4FD4]"
-                >
-                  @{guest.xHandle}
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-              )}
+              <div className="flex flex-wrap items-center gap-3">
+                {guest.xHandle && (
+                  <a
+                    href={`https://x.com/${guest.xHandle}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-sm text-[#0E61FC] hover:text-[#0A4FD4]"
+                  >
+                    @{guest.xHandle}
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
+                {guest.instagramHandle && (
+                  <a
+                    href={`https://instagram.com/${guest.instagramHandle}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-sm text-[#E1306C] hover:text-[#C13584]"
+                  >
+                    <Instagram className="h-4 w-4" />
+                    @{guest.instagramHandle}
+                  </a>
+                )}
+                {guest.linkedinUrl && (
+                  <a
+                    href={guest.linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-sm text-[#0A66C2] hover:text-[#004182]"
+                  >
+                    <Linkedin className="h-4 w-4" />
+                    LinkedIn Profile
+                  </a>
+                )}
+              </div>
               <div className="mt-2 flex flex-wrap items-center gap-3">
                 {guest.followerCount && (
                   <span className="text-sm text-[var(--text-secondary)]">
@@ -1492,6 +1583,82 @@ export default function GuestProfilePage() {
             )}
           </div>
         )}
+
+        {/* Conversations */}
+        {activeTab === 'conversations' && (
+          <div className="space-y-6">
+            {/* Communication Style */}
+            <div className="rounded-lg border border-[#262626] bg-[#0a0a0a] p-4">
+              <div className="mb-3 flex items-center gap-2 text-[#71717a]">
+                <MessageSquare className="h-4 w-4" />
+                <h3 className="text-xs font-medium uppercase tracking-wider">Communication Style</h3>
+              </div>
+              <textarea
+                value={guest.communicationStyle || ''}
+                onChange={(e) =>
+                  setGuest((prev) =>
+                    prev ? { ...prev, communicationStyle: e.target.value || null, updatedAt: new Date() } : prev
+                  )
+                }
+                placeholder="Add notes about how this guest prefers to communicate..."
+                rows={3}
+                className="w-full rounded-lg border border-[#262626] bg-[#1a1a1a] px-3 py-2 text-sm text-white placeholder-[#71717a] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC] resize-none"
+              />
+            </div>
+
+            {/* Conversation Timeline */}
+            <div>
+              <h3 className="mb-3 text-xs font-medium uppercase tracking-wider text-[#71717a]">
+                Conversation History
+              </h3>
+              {(!guest.conversationHistory || guest.conversationHistory.length === 0) ? (
+                <p className="py-8 text-center text-sm text-[#71717a]">
+                  No conversation history yet.
+                </p>
+              ) : (
+                <div className="space-y-0 divide-y divide-[#262626]">
+                  {[...guest.conversationHistory]
+                    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+                    .map((entry) => (
+                      <div key={entry.id} className="flex items-start gap-3 py-4 first:pt-0 last:pb-0">
+                        {/* Direction indicator */}
+                        <div className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
+                          entry.direction === 'outbound'
+                            ? 'bg-[#0E61FC]/15'
+                            : 'bg-[#22c55e]/15'
+                        }`}>
+                          {entry.direction === 'outbound' ? (
+                            <ArrowUpRight className="h-3.5 w-3.5 text-[#0E61FC]" />
+                          ) : (
+                            <ArrowDownLeft className="h-3.5 w-3.5 text-[#22c55e]" />
+                          )}
+                        </div>
+
+                        <div className="flex-1 min-w-0">
+                          {/* Meta row */}
+                          <div className="flex flex-wrap items-center gap-2 mb-1">
+                            <span className="text-xs text-[#a1a1aa]">{formatDate(entry.date)}</span>
+                            <span className="text-xs text-[#71717a]">From: {entry.fromAccount}</span>
+                            <span className="text-xs text-[#71717a]">by {entry.sentBy}</span>
+                            <span className={`inline-block rounded px-1.5 py-0.5 text-[11px] font-medium ${
+                              CHANNEL_BADGE_COLORS[entry.channel] || 'bg-[#262626] text-[#71717a]'
+                            }`}>
+                              {CHANNEL_LABELS[entry.channel] || entry.channel}
+                            </span>
+                          </div>
+
+                          {/* Message preview */}
+                          <p className="text-sm text-[#a1a1aa] leading-relaxed line-clamp-3">
+                            {entry.messagePreview}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* ─── Flag Guest Modal ──────────────────────────────────────────── */}
@@ -1665,6 +1832,33 @@ export default function GuestProfilePage() {
                 </div>
               </div>
 
+              {/* Instagram + LinkedIn */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-[#a1a1aa]">Instagram Handle</label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[#71717a]">@</span>
+                    <input
+                      type="text"
+                      value={editForm.instagramHandle}
+                      onChange={(e) => setEditForm((f) => ({ ...f, instagramHandle: e.target.value.replace('@', '') }))}
+                      placeholder="handle"
+                      className="w-full rounded-lg border border-[#262626] bg-[#1a1a1a] py-2 pl-7 pr-3 text-sm text-white placeholder-[#71717a] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-[#a1a1aa]">LinkedIn URL</label>
+                  <input
+                    type="url"
+                    value={editForm.linkedinUrl}
+                    onChange={(e) => setEditForm((f) => ({ ...f, linkedinUrl: e.target.value }))}
+                    placeholder="https://linkedin.com/in/..."
+                    className="w-full rounded-lg border border-[#262626] bg-[#1a1a1a] px-3 py-2 text-sm text-white placeholder-[#71717a] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC]"
+                  />
+                </div>
+              </div>
+
               {/* Region + Timezone */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -1813,6 +2007,18 @@ export default function GuestProfilePage() {
                 </select>
               </div>
 
+              {/* Communication Style */}
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-[#a1a1aa]">Communication Style</label>
+                <textarea
+                  value={editForm.communicationStyle}
+                  onChange={(e) => setEditForm((f) => ({ ...f, communicationStyle: e.target.value }))}
+                  rows={2}
+                  placeholder="How this guest prefers to communicate..."
+                  className="w-full rounded-lg border border-[#262626] bg-[#1a1a1a] px-3 py-2 text-sm text-white placeholder-[#71717a] focus:border-[#0E61FC] focus:outline-none focus:ring-1 focus:ring-[#0E61FC] resize-none"
+                />
+              </div>
+
               {/* Notes */}
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-[#a1a1aa]">Notes</label>
@@ -1850,6 +2056,9 @@ export default function GuestProfilePage() {
                     temperatureTags: editForm.temperatureTags,
                     partnershipPotential: editForm.partnershipPotential.length > 0 ? editForm.partnershipPotential : ['none'],
                     partnershipNotes: editForm.partnershipNotes || null,
+                    instagramHandle: editForm.instagramHandle || null,
+                    linkedinUrl: editForm.linkedinUrl || null,
+                    communicationStyle: editForm.communicationStyle || null,
                     updatedAt: new Date(),
                   }) : prev);
                   setShowEditModal(false);
